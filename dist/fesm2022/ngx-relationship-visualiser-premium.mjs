@@ -1002,8 +1002,10 @@ class VisualiserGraphService {
             const count = nonSelectedNodes.size();
             const notSelectedSize = totalSize - count;
             if (notSelectedSize !== totalSize) {
-                selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
-                selectAllNodes.style.opacity = '0.65';
+                if (selectAllNodes) {
+                    selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
+                    selectAllNodes.style.opacity = '0.65';
+                }
                 _d3.selectAll('.node-wrapper').classed('selected', function (p) {
                     p.previouslySelected = p.selected;
                     return (p.selected = true);
@@ -1013,8 +1015,10 @@ class VisualiserGraphService {
                     .style('font-weight', (d) => (d.selected ? 700 : 400));
             }
             else {
-                selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
-                selectAllNodes.style.opacity = '1';
+                if (selectAllNodes) {
+                    selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
+                    selectAllNodes.style.opacity = '1';
+                }
                 _d3.selectAll('.node-wrapper').classed('selected', false);
                 _d3.selectAll('.node-wrapper').classed('selected', function (p) {
                     return (p.selected = p.previouslySelected = false);
@@ -1077,13 +1081,17 @@ class VisualiserGraphService {
             const updatedSelectedCount = selectedCount > 0 ? totalSize - selectedCount : totalSize;
             if (updatedSelectedCount === totalSize) {
                 // Update the state of another button if all nodes are selected
-                selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
-                selectAllNodes.style.opacity = '0.65';
+                if (selectAllNodes) {
+                    selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
+                    selectAllNodes.style.opacity = '0.65';
+                }
             }
             else {
                 // Update the state of another button if not all nodes are selected
-                selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
-                selectAllNodes.style.opacity = '1';
+                if (selectAllNodes) {
+                    selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
+                    selectAllNodes.style.opacity = '1';
+                }
             }
             // reset link style
             _d3
@@ -1322,12 +1330,16 @@ class VisualiserGraphService {
             const count = nonSelectedNodes.size();
             const notSelectedSize = totalSize - count;
             if (notSelectedSize === totalSize) {
-                selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
-                selectAllNodes.style.opacity = '0.65';
+                if (selectAllNodes) {
+                    selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
+                    selectAllNodes.style.opacity = '0.65';
+                }
             }
             else {
-                selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
-                selectAllNodes.style.opacity = '1';
+                if (selectAllNodes) {
+                    selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
+                    selectAllNodes.style.opacity = '1';
+                }
             }
             // counts number of selected classes to not exceed 2
             const selectedSize = nodeEnter.selectAll('.selected').size();
@@ -1484,8 +1496,10 @@ class VisualiserGraphService {
                 d.previouslySelected = false;
             });
             node.classed('selected', false);
-            selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
-            selectAllNodes.style.opacity = '1';
+            if (selectAllNodes) {
+                selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
+                selectAllNodes.style.opacity = '1';
+            }
             _d3
                 .selectAll('.nodeText')
                 .style('fill', '#212529')
@@ -1593,8 +1607,10 @@ class VisualiserGraphService {
             _d3.event.stopPropagation();
             // setting the select attribute to the object on single select so we can drag them
             d.selected = true;
-            selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
-            selectAllNodes.style.opacity = '1';
+            if (selectAllNodes) {
+                selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
+                selectAllNodes.style.opacity = '1';
+            }
             // If ctrl key is held on click
             if (_d3.event.ctrlKey) {
                 // toggle the class on and off when ctrl click is active
@@ -1608,8 +1624,10 @@ class VisualiserGraphService {
                 const count = nonSelectedNodes.size();
                 const notSelectedSize = totalSize - count;
                 if (notSelectedSize === totalSize) {
-                    selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
-                    selectAllNodes.style.opacity = '0.65';
+                    if (selectAllNodes) {
+                        selectAllNodes.innerHTML = '<i class="bi bi-grid"></i>';
+                        selectAllNodes.style.opacity = '0.65';
+                    }
                 }
                 // remove the single click styling on other nodes and labels
                 _d3
@@ -1718,8 +1736,10 @@ class VisualiserGraphService {
                 .style('fill', '#212529')
                 .style('font-weight', 400);
             self.selectedNodesArray.next([]);
-            selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
-            selectAllNodes.style.opacity = '1';
+            if (selectAllNodes) {
+                selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
+                selectAllNodes.style.opacity = '1';
+            }
         });
         nodeEnter
             .filter(function (d) {
