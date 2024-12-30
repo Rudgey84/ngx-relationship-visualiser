@@ -72,9 +72,9 @@ Add the component to your page:
 ```bash
 <visualiser-graph
   [data]="mockedData"
-  [readOnly]="false"
+  [readOnly]="false" //Premium Only 
   [zoom]="true"
-  [controls]="true"
+  [controls]="true" //Premium Only
   [zoomToFit]="false"
   (saveGraphDataEvent)="saveGraphData($event)"
 ></visualiser-graph>
@@ -90,7 +90,7 @@ The module comes preinstalled with mockedData which can be used for quick demos,
 ```bash
 [readOnly]="true/false"
 ```
-Enables/Disables right click interactions that allow for node and link create and edits.
+[**Premium Only**] Enables/Disables right click interactions that allow for node and link create and edits.
 
 ```bash
 [zoom]="true/false"
@@ -100,12 +100,12 @@ Enables/Disables zoom functionailty either by zoom button visibilty and mouse wh
 ```bash
 [controls]="true/false"
 ```
-Enables/Disables visibilty of the control panel for graph interactions.
+[**Premium Only**] Enables/Disables visibilty of the control panel for graph interactions.
 
 ```bash
 [zoomToFit]="true/false
 ```
-Brings all nodes into view if true for a best fit.
+Brings all nodes into view if true for a best fit on Graph initilisation, there is a button for this in premium.
 
 ```bash
 (saveGraphDataEvent)="yourHandle($event)"

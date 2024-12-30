@@ -2168,12 +2168,16 @@ class VisualiserGraphComponent {
         // Subscribe to the double-click node payload
         this.visualiserGraphService.dblClickNodePayload.subscribe((dblClickNodePayload) => {
             this.selectedNodeId = dblClickNodePayload[0].id;
-            this.handleEditNodesEvent(true);
+            if (!this.readOnly) {
+                this.handleEditNodesEvent(true);
+            }
         });
         // Subscribe to the double-click Link payload
         this.visualiserGraphService.dblClickLinkPayload.subscribe((dblClickLinkPayload) => {
             this.selectedLinkArray = dblClickLinkPayload;
-            this.onEditLinkLabel();
+            if (!this.readOnly) {
+                this.onEditLinkLabel();
+            }
         });
         this.visualiserGraphService.selectedLinkArray.subscribe((selectedLinkArray) => {
             this.selectedLinkArray = selectedLinkArray;

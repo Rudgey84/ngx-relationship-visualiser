@@ -99,7 +99,9 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     this.visualiserGraphService.dblClickNodePayload.subscribe(
       (dblClickNodePayload) => {
         this.selectedNodeId = dblClickNodePayload[0].id;
+        if(!this.readOnly) {
         this.handleEditNodesEvent(true);
+        }
       }
     );
 
@@ -107,7 +109,9 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     this.visualiserGraphService.dblClickLinkPayload.subscribe(
       (dblClickLinkPayload) => {
         this.selectedLinkArray = dblClickLinkPayload;
+        if(!this.readOnly) {
         this.onEditLinkLabel();
+        }
       }
     );
 
