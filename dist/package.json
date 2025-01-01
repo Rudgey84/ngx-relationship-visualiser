@@ -1,6 +1,6 @@
 {
   "name": "ngx-relationship-visualiser-premium",
-  "version": "1.0.10",
+  "version": "1.0.13",
   "private": false,
   "dependencies": {
     "@dagrejs/dagre": "^1.1.4",
