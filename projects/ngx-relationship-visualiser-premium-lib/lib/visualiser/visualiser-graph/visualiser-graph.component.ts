@@ -16,7 +16,7 @@ import { ContextMenusComponent } from '../context-menus/context-menus.component'
 import { Data, Link, Relationship } from '../../models/data.interface';
 import { ModalsComponent } from '../modals/modals.component';
 import { DexieService } from '../../db/graphDatabase';
-declare var bootbox: any;
+import Swal from 'sweetalert2'
 
 @Component({
   selector: 'visualiser-graph',
@@ -217,32 +217,30 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    bootbox.confirm({
+    Swal.fire({
       title: "Save Graph",
-      centerVertical: true,
-      message: "Are you sure you want to save the graph?",
-      buttons: {
-        confirm: {
-          label: 'Yes',
-          className: 'btn-success'
-        },
-        cancel: {
-          label: 'No',
-          className: 'btn-danger'
-        }
-      },
-      callback: async (result) => {
-        if (result) {
-          this.visualiserGraphService.saveGraphData.subscribe((saveGraphData) => {
-            this.saveGraphData = saveGraphData;
-          });
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Save"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.visualiserGraphService.saveGraphData.subscribe((saveGraphData) => {
+          this.saveGraphData = saveGraphData;
+        });
 
-          this.saveGraphDataEvent.emit(this.saveGraphData);
+        this.saveGraphDataEvent.emit(this.saveGraphData);
 
-          this.disableButtons(true);
-          this.data = this.saveGraphData;
-          this.showConfirmationMessage();
-        }
+        this.disableButtons(true);
+        this.data = this.saveGraphData;
+
+        Swal.fire({
+          title: "Graph saved!",
+          text: "Your graph has been saved.",
+          icon: "success"
+        });
       }
     });
   }
@@ -268,33 +266,32 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       nodeData.id = newId.toString();
     }
 
-    bootbox.confirm({
+    Swal.fire({
       title: "Creating node",
-      centerVertical: true,
-      message: "Creating a node will save graph data, are you sure?",
-      buttons: {
-        confirm: {
-          label: 'Yes',
-          className: 'btn-success'
-        },
-        cancel: {
-          label: 'No',
-          className: 'btn-danger'
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Create node"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        if (existingNodeIndex !== -1) {
+          // Update the existing node
+          data.nodes[existingNodeIndex] = nodeData;
+        } else {
+          // Add the new node
+          data.nodes.push(nodeData);
         }
-      },
-      callback: async (result) => {
-        if (result) {
-          if (existingNodeIndex !== -1) {
-            // Update the existing node
-            data.nodes[existingNodeIndex] = nodeData;
-          } else {
-            // Add the new node
-            data.nodes.push(nodeData);
-          }
 
-          this.data = data;
-          this.saveGraphDataEvent.emit(data);
-        }
+        this.data = data;
+        this.saveGraphDataEvent.emit(data);
+
+        Swal.fire({
+          title: "Node created!",
+          text: "Your node has been created and graph saved.",
+          icon: "success"
+        });
       }
     });
   }
@@ -338,34 +335,33 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
         relationships,
       };
 
-      bootbox.confirm({
+      Swal.fire({
         title: "Creating link",
-        centerVertical: true,
-        message: "Creating a link will save graph data, are you sure?",
-        buttons: {
-          confirm: {
-            label: 'Yes',
-            className: 'btn-success'
-          },
-          cancel: {
-            label: 'No',
-            className: 'btn-danger'
+        text: "You won't be able to revert this!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Create link"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const existingLinkIndex = data.links.findIndex(link =>
+            link.linkId === `${sourceNode.id}_${targetNode.id}` || link.linkId === `${targetNode.id}_${sourceNode.id}`
+          );
+          if (existingLinkIndex !== -1) {
+            data.links[existingLinkIndex] = newLink;
+          } else {
+            data.links.push(newLink);
           }
-        },
-        callback: async (result) => {
-          if (result) {
-            const existingLinkIndex = data.links.findIndex(link =>
-              link.linkId === `${sourceNode.id}_${targetNode.id}` || link.linkId === `${targetNode.id}_${sourceNode.id}`
-            );
-            if (existingLinkIndex !== -1) {
-              data.links[existingLinkIndex] = newLink;
-            } else {
-              data.links.push(newLink);
-            }
 
-            this.data = data;
-            this.saveGraphDataEvent.emit(data);
-          }
+          this.data = data;
+          this.saveGraphDataEvent.emit(data);
+  
+          Swal.fire({
+            title: "Link created!",
+            text: "Your link has been created and graph saved.",
+            icon: "success"
+          });
         }
       });
     } else {
@@ -379,35 +375,35 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    bootbox.confirm({
+    Swal.fire({
       title: "Deleting node",
-      centerVertical: true,
-      message: "Deleting a node will save graph data, are you sure? This will also delete all links associated with this node.",
-      buttons: {
-        confirm: {
-          label: 'Yes',
-          className: 'btn-success'
-        },
-        cancel: {
-          label: 'No',
-          className: 'btn-danger'
-        }
-      },
-      callback: async (result) => {
-        if (result) {
-          const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+      text: "Deleting a node will save graph data, are you sure? This will also delete all links associated with this node.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Delete node"
+    }).then(async(result) => {
+      if (result.isConfirmed) {
+        const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
 
-          // Remove the node with the matching id
-          data.nodes = data.nodes.filter(node => node.id !== this.selectedNodeId);
+        // Remove the node with the matching id
+        data.nodes = data.nodes.filter(node => node.id !== this.selectedNodeId);
 
-          // Remove links with matching source or target
-          data.links = data.links.filter(link => link.source !== this.selectedNodeId && link.target !== this.selectedNodeId);
+        // Remove links with matching source or target
+        data.links = data.links.filter(link => link.source !== this.selectedNodeId && link.target !== this.selectedNodeId);
 
-          this.data = data;
-          this.saveGraphDataEvent.emit(data);
-        }
+        this.data = data;
+        this.saveGraphDataEvent.emit(data);
+
+        Swal.fire({
+          title: "Node deleted!",
+          text: "This node has been deleted and graph saved.",
+          icon: "success"
+        });
       }
     });
+  
   }
 
   public async onDeleteLink(linkId): Promise<void> {
@@ -416,31 +412,31 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    bootbox.confirm({
+    Swal.fire({
       title: "Deleting link",
-      centerVertical: true,
-      message: "Deleting a link will save graph data, are you sure?",
-      buttons: {
-        confirm: {
-          label: 'Yes',
-          className: 'btn-success'
-        },
-        cancel: {
-          label: 'No',
-          className: 'btn-danger'
-        }
-      },
-      callback: async (result) => {
-        if (result) {
-          const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
-          const existingLinkIndex = data.links.findIndex(link => link.linkId === linkId);
-          if (existingLinkIndex !== -1) {
-            data.links.splice(existingLinkIndex, 1);
+      text: "Deleting a link will save graph data, are you sure?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Delete link"
+    }).then(async(result) => {
+      if (result.isConfirmed) {
 
-            this.data = data;
-            this.saveGraphDataEvent.emit(data);
-          }
+        const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+        const existingLinkIndex = data.links.findIndex(link => link.linkId === linkId);
+        if (existingLinkIndex !== -1) {
+          data.links.splice(existingLinkIndex, 1);
+
+          this.data = data;
+          this.saveGraphDataEvent.emit(data);
         }
+
+        Swal.fire({
+          title: "Link deleted!",
+          text: "The link has been deleted and graph saved.",
+          icon: "success"
+        });
       }
     });
   }
@@ -450,13 +446,20 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       console.error('savedGraphData is not set');
       return;
     }
-
-    bootbox.prompt({
+    const inputValue = this.selectedLinkArray[0].label;
+    Swal.fire({
       title: "Editing a link label will save graph data, are you sure?",
-      centerVertical: true,
-      value: this.selectedLinkArray[0].label,
-      callback: async (result) => {
-        if (result) {
+      input: "text",
+      inputValue,
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Update link label"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        console.log(result.value);
           // Update the label property with the result
           this.selectedLinkArray[0].label = result;
 
@@ -474,14 +477,19 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
             const relationship = link.relationships.find(rel => rel.labelIndex === this.selectedLinkArray[0].labelIndex);
             if (relationship) {
               // Update the label in the matched object
-              relationship.label = result;
+              relationship.label = result.value;
             }
             this.data = data;
             this.saveGraphDataEvent.emit(data);
           } else {
             console.error('Link not found.');
           }
-        }
+
+        Swal.fire({
+          title: "Link label updated!",
+          text: "Your link label has been updated and graph saved.",
+          icon: "success"
+        });
       }
     });
   }
@@ -539,13 +547,6 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     document.querySelectorAll('#save_graph, #reset_graph').forEach(btn => {
       btn.setAttribute('disabled', String(disabled));
     });
-  }
-
-  private showConfirmationMessage(): void {
-    this.showConfirmation = true;
-    setTimeout(() => {
-      this.showConfirmation = false;
-    }, 3000);
   }
 
   private enableButtons(): void {

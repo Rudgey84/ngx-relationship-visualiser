@@ -1,7 +1,8 @@
 {
   "name": "ngx-relationship-visualiser-premium",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "private": false,
+  "description": "A D3 force-directed-graph, implemented in Typescript for Angular, generates a visualisation graph with customisable link lengths and multiple labels between nodes. The graph can handle new data that will update lines, nodes, links, and path labels. Whenever new nodes are added, they will be animated with a pulse effect. Additionally, the graph includes features such as brushing (multiple select and drag), zoom, and panning capabilities. Additional features include the ability to make multiple selections in sync with the brushing functionality by using Ctrl + click and drag the cursor.",
   "keywords": [
     "graph",
     "d3",
@@ -12,15 +13,15 @@
     "ngx-graph"
   ],
   "author": "Tom Rudge <me@tomrudge.com> (https://tomrudge.com)",
-  "homepage": "https://rudgey84.github.io/ngx-relationship-visualiser/",
+  "homepage": "https://tomrudge.com",
   "repository": {
-    "type": "git"
+    "type": "git",
+    "url": "https://github.com/Rudgey84/ngx-relationship-visualiser-premium.git"
   },
   "dependencies": {
     "@dagrejs/dagre": "^1.1.4",
     "@kreash/ngx-contextmenu": "^18.1.0",
     "@ng-select/ng-select": "^14.1.0",
-    "bootbox": "^6.0.0",
     "bootstrap": "4.6.2",
     "classlist.js": "1.1.20150312",
     "core-js": "2.6.12",
@@ -29,7 +30,8 @@
     "jquery": "3.6.4",
     "ngx-bootstrap": "^11.0.2",
     "popper.js": "1.16.1",
-    "rxjs-compat": "6.6.7"
+    "rxjs-compat": "6.6.7",
+    "sweetalert2": "^11.15.9"
   },
   "peerDependencies": {
     "@angular/animations": "17.3.12",

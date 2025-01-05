@@ -790,6 +790,12 @@ export class VisualiserGraphService {
           .selectAll('.edgelabel')
           .style('font-weight', 400)
           .style('fill', '#212529');
+
+        // Apply styling for the rect.selection
+        d3.selectAll('rect.selection')
+          .style('stroke', 'none')
+          .style('fill', 'steelblue')
+          .style('fill-opacity', 0.4);
       })
       .on('brush', () => {
         this.extent = d3.event.selection;
@@ -1298,12 +1304,12 @@ export class VisualiserGraphService {
     });
 
     nodeEnter
-    .filter(function (d) {
-      if (!d.imageUrl || d.imageUrl === '') {
-        return null;
-      }
-      return true;
-    })
+      .filter(function (d) {
+        if (!d.imageUrl || d.imageUrl === '') {
+          return null;
+        }
+        return true;
+      })
       .append('image')
       .attr('xlink:href', function (d) {
         return d.imageUrl;
@@ -1324,7 +1330,7 @@ export class VisualiserGraphService {
       .attr('class', 'image')
       .style('cursor', 'pointer');
 
-      nodeEnter
+    nodeEnter
       .filter(function (d) {
         if (!d.icon || d.icon === '') {
           return null;
@@ -1348,7 +1354,7 @@ export class VisualiserGraphService {
       })
       .style('font-size', '35px')
       .style('cursor', 'pointer');
-    
+
 
     const nodeText = nodeEnter
       .append('text')

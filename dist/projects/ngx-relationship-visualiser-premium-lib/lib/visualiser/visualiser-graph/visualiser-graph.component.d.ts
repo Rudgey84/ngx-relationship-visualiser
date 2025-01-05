@@ -54,7 +54,6 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     resetGraph(): Promise<void>;
     applyLayout(): Promise<void>;
     private disableButtons;
-    private showConfirmationMessage;
     private enableButtons;
     ngAfterViewInit(): void;
     private registerDragElement;
