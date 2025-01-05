@@ -245,63 +245,66 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     });
   }
 
-  public async onCreateNode(nodeData): Promise<void> {
+  public async onCreateEditNode(nodeData: { payload, source: string }): Promise<void> {
     if (!this.savedGraphData) {
       console.error('savedGraphData is not set');
       return;
     }
-
+  
     const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
-
+    const { payload, source } = nodeData;
+  
     // Check if the node already exists
-    const existingNodeIndex = data.nodes.findIndex(node => node.id === nodeData.id);
-
+    const existingNodeIndex = data.nodes.findIndex(node => node.id === payload.id);
+  
     if (existingNodeIndex === -1) {
       // Generate a unique numeric ID for the new node
       let newId;
       do {
         newId = crypto.getRandomValues(new Uint32Array(1))[0];
       } while (data.nodes.some(node => node.id === newId.toString()));
-
-      nodeData.id = newId.toString();
+  
+      payload.id = newId.toString();
     }
-
+  
+    const isEditing = source === 'editNodeModal';
+  
     Swal.fire({
-      title: "Creating node",
+      title: isEditing ? "Editing node" : "Creating node",
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
-      confirmButtonText: "Create node"
+      confirmButtonText: isEditing ? "Update node" : "Create node"
     }).then((result) => {
       if (result.isConfirmed) {
         if (existingNodeIndex !== -1) {
           // Update the existing node
-          data.nodes[existingNodeIndex] = nodeData;
+          data.nodes[existingNodeIndex] = payload;
         } else {
           // Add the new node
-          data.nodes.push(nodeData);
+          data.nodes.push(payload);
         }
-
+  
         this.data = data;
         this.saveGraphDataEvent.emit(data);
-
+  
         Swal.fire({
-          title: "Node created!",
-          text: "Your node has been created and graph saved.",
+          title: isEditing ? "Node edited!" : "Node created!",
+          text: `Your node has been ${isEditing ? "edited" : "created"} and graph saved.`,
           icon: "success"
         });
       }
     });
   }
 
-  public async onCreateLink(linkData): Promise<void> {
+  public async onCreateEditLink(linkData: { payload, source: string }): Promise<void> {
     if (!this.savedGraphData) {
       console.error('savedGraphData is not set');
       return;
     }
-
+    const { payload, source } = linkData;
     // Ensure that exactly two nodes are selected
     if (this.selectedNodesArray.length === 2) {
       const sourceNode = this.selectedNodesArray[0];
@@ -317,7 +320,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       let nextIndex = Math.max(...allIndexes, 0) + 1;
 
       // Map over the labels and linkIcon values, assuming each label has a corresponding linkIcon
-      const relationships: Relationship[] = linkData.label.map((item) => ({
+      const relationships: Relationship[] = payload.label.map((item) => ({
         labelIndex: item.labelIndex !== undefined ? item.labelIndex : nextIndex++,
         label: item.label,
         source: sourceNode.id,
@@ -328,21 +331,21 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       const newLink: Link = {
         source: sourceNode.id,
         target: targetNode.id,
-        lineStyle: linkData.lineStyle,
-        sourceArrow: linkData.sourceArrow,
-        targetArrow: linkData.targetArrow,
+        lineStyle: payload.lineStyle,
+        sourceArrow: payload.sourceArrow,
+        targetArrow: payload.targetArrow,
         linkId: `${sourceNode.id}_${targetNode.id}`,
         relationships,
       };
-
+      const isEditing = source === 'editLinkModal';
       Swal.fire({
-        title: "Creating link",
+        title: isEditing ? "Editing link" : "Creating link",
         text: "You won't be able to revert this!",
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
-        confirmButtonText: "Create link"
+        confirmButtonText: isEditing ? "Update link" : "Create link",
       }).then((result) => {
         if (result.isConfirmed) {
           const existingLinkIndex = data.links.findIndex(link =>
@@ -358,8 +361,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
           this.saveGraphDataEvent.emit(data);
   
           Swal.fire({
-            title: "Link created!",
-            text: "Your link has been created and graph saved.",
+            title: isEditing ? "Link updated" : "Link created",
+            text: `Your link has been ${isEditing ? "edited" : "created"} and graph saved.`,
             icon: "success"
           });
         }

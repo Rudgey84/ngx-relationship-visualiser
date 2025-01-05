@@ -96,7 +96,7 @@
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createNode()" [disabled]="!createNodeForm.valid">Save Changes</button>
+    <button type="button" class="btn btn-primary" (click)="createEditNode('editNodeModal')" [disabled]="!createNodeForm.valid">Save Changes</button>
     <button type="button" class="btn btn-danger" (click)="deleteNode()">Delete Node</button>
   </div>
 </ng-template>
@@ -200,7 +200,7 @@
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createNode()" [disabled]="!createNodeForm.valid">Create Node</button>
+    <button type="button" class="btn btn-primary" (click)="createEditNode('createNodeModal')" [disabled]="!createNodeForm.valid">Create Node</button>
   </div>
 </ng-template>
 <!-- ./MODAL-->
@@ -252,7 +252,7 @@
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createLink()" [disabled]="!createLinkForm.valid">Save Changes</button>
+    <button type="button" class="btn btn-primary" (click)="createEditLink('editLinkModal')" [disabled]="!createLinkForm.valid">Save Changes</button>
     <button type="button" class="btn btn-danger" (click)="deleteLink()">Delete Link</button>
   </div>
 </ng-template>
@@ -306,7 +306,7 @@
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createLink()" [disabled]="!createLinkForm.valid">Create Link</button>
+    <button type="button" class="btn btn-primary" (click)="createEditLink('createLinkModal')" [disabled]="!createLinkForm.valid">Create Link</button>
   </div>
 </ng-template>
 <!-- ./MODAL-->

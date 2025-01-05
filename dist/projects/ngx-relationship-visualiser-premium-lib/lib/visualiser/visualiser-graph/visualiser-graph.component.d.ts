@@ -41,8 +41,14 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     findCreateNodesEvent(action: string): void;
     private opencreateNodeModal;
     onConfirmSave(): Promise<void>;
-    onCreateNode(nodeData: any): Promise<void>;
-    onCreateLink(linkData: any): Promise<void>;
+    onCreateEditNode(nodeData: {
+        payload: any;
+        source: string;
+    }): Promise<void>;
+    onCreateEditLink(linkData: {
+        payload: any;
+        source: string;
+    }): Promise<void>;
     onDeleteNode(): Promise<void>;
     onDeleteLink(linkId: any): Promise<void>;
     onEditLinkLabel(): Promise<void>;

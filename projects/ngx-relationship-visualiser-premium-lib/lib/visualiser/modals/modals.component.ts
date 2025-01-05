@@ -13,8 +13,8 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   @Input() editNodeData: any;
   @Input() editLinksData: any;
   @Output() closeModalEvent = new EventEmitter<string>();
-  @Output() createLinkEvent = new EventEmitter<Link>();
-  @Output() createNodeEvent = new EventEmitter<Node>();
+  @Output() createEditLinkEvent = new EventEmitter<{ payload: Link, source: string }>();
+  @Output() createEditNodeEvent = new EventEmitter<{ payload: Node, source: string }>();
   @Output() deleteLinkEvent = new EventEmitter<any>();
   @Output() deleteNodeEvent = new EventEmitter<any>();
   @ViewChild('editNodeModal') editNodeModal: TemplateRef<any>;
@@ -69,16 +69,16 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
   }
 
-  public createLink(): void {
+  public createEditLink(source: 'editLinkModal' | 'createLinkModal'): void {
     if (this.createLinkForm.valid) {
       const createLinkData: Link = this.createLinkForm.value as Link;
-      this.createLinkEvent.emit(createLinkData);
+      this.createEditLinkEvent.emit({ payload: createLinkData, source });
       this.resetLinksForm();
       this.closeModal('modalRef');
     }
   }
 
-  public createNode(): void {
+  public createEditNode(source: 'editNodeModal' | 'createNodeModal'): void {
     if (this.createNodeForm.valid) {
       const createNodeData: Node = this.createNodeForm.value as Node;
       const payload: Node = {
@@ -90,7 +90,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
         fy: createNodeData.fy,
         additionalIcon: createNodeData.additionalIcon,
       };
-      this.createNodeEvent.emit(payload);
+      this.createEditNodeEvent.emit({ payload, source });
       this.resetNodeForm();
       this.closeModal('modalRef');
     }

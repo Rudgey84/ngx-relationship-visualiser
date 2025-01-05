@@ -9,8 +9,14 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     editNodeData: any;
     editLinksData: any;
     closeModalEvent: EventEmitter<string>;
-    createLinkEvent: EventEmitter<Link>;
-    createNodeEvent: EventEmitter<Node>;
+    createEditLinkEvent: EventEmitter<{
+        payload: Link;
+        source: string;
+    }>;
+    createEditNodeEvent: EventEmitter<{
+        payload: Node;
+        source: string;
+    }>;
     deleteLinkEvent: EventEmitter<any>;
     deleteNodeEvent: EventEmitter<any>;
     editNodeModal: TemplateRef<any>;
@@ -34,8 +40,8 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     ngOnChanges(changes: SimpleChanges): void;
     openModal(template: TemplateRef<any>): any;
     closeModal(modalRef: string): void;
-    createLink(): void;
-    createNode(): void;
+    createEditLink(source: 'editLinkModal' | 'createLinkModal'): void;
+    createEditNode(source: 'editNodeModal' | 'createNodeModal'): void;
     deleteNode(): void;
     deleteLink(): void;
     clearImageUrl(): void;
@@ -46,5 +52,5 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     }): void;
     private fetchMore;
     static ɵfac: i0.ɵɵFactoryDeclaration<ModalsComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<ModalsComponent, "app-modals", never, { "editNodeData": { "alias": "editNodeData"; "required": false; }; "editLinksData": { "alias": "editLinksData"; "required": false; }; }, { "closeModalEvent": "closeModalEvent"; "createLinkEvent": "createLinkEvent"; "createNodeEvent": "createNodeEvent"; "deleteLinkEvent": "deleteLinkEvent"; "deleteNodeEvent": "deleteNodeEvent"; }, never, never, false, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ModalsComponent, "app-modals", never, { "editNodeData": { "alias": "editNodeData"; "required": false; }; "editLinksData": { "alias": "editLinksData"; "required": false; }; }, { "closeModalEvent": "closeModalEvent"; "createEditLinkEvent": "createEditLinkEvent"; "createEditNodeEvent": "createEditNodeEvent"; "deleteLinkEvent": "deleteLinkEvent"; "deleteNodeEvent": "deleteNodeEvent"; }, never, never, false, never>;
 }
