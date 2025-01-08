@@ -14,7 +14,6 @@
 
 .buttonBar {
     position: absolute;
-
     padding: 10px
 }
 
@@ -79,4 +78,20 @@
 
 #draggableHandle {
     cursor: move;
+}
+
+@media (max-width: 768px) {
+  .buttonBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn-group {
+    flex-direction: column;
+  }
+
+  .btn-group .btn {
+    width: 100%;
+    margin-bottom: 5px;
+  }
 }
