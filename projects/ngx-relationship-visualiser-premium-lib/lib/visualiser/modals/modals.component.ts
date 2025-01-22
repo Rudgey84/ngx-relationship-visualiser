@@ -4,6 +4,7 @@ import { FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
 import { Link, Node } from '../../models/data.interface';
 import fontAwesomeIcons from '../../models/font-awesome-icons';
+import { DexieService } from '../../db/graphDatabase';
 
 @Component({
   selector: 'app-modals',
@@ -12,7 +13,7 @@ import fontAwesomeIcons from '../../models/font-awesome-icons';
 })
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
   @Input() editNodeData: Node;
-  @Input() editLinksData: Link;
+  @Input() editLinksData: any;
   @Output() closeModalEvent = new EventEmitter<string>();
   @Output() createEditLinkEvent = new EventEmitter<{ payload: Link, source: string }>();
   @Output() createEditNodeEvent = new EventEmitter<{ payload: Node, source: string }>();
@@ -26,6 +27,8 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   public modalRef?: BsModalRef;
   readonly defaultModalConfig = { class: 'modal-xl' };
   public fontAwesomeIcons = fontAwesomeIcons;
+  public sourceLabels: string[] = [];
+  public targetLabels: string[] = [];
 
   // virtual scroll
   loading = false;
@@ -33,13 +36,14 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   numberOfItemsFromEndBeforeFetchingMore = 10;
   bufferSize = 50;
 
-  constructor(private modalService: BsModalService, fb: FormBuilder) {
+  constructor(private modalService: BsModalService, fb: FormBuilder, private dexieService: DexieService) {
     super(fb);
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.editLinksData && this.editLinksData) {
       this.resetLinksForm();
+      this.findLabelsfromIDs()
       this.populateEditLinkForm(this.editLinksData);
     }
     if (changes.editNodeData && this.editNodeData) {
@@ -53,9 +57,9 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
       console.error('Template is required to open a modal.');
       return null;
     }
-
     if (template === this.editLinksModal && this.editLinksData) {
       this.resetLinksForm();
+      this.findLabelsfromIDs();
       this.populateEditLinkForm(this.editLinksData);
     }
 
@@ -68,6 +72,19 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
 
     this.modalRef = this.modalService.show(template, this.defaultModalConfig);
+  }
+
+  public async findLabelsfromIDs() {
+    const data = await this.dexieService.getGraphData(this.editLinksData.dataId);
+    const sourceNode = data.nodes.find(node => node.id === this.editLinksData.source);
+    const targetNode = data.nodes.find(node => node.id === this.editLinksData.target);
+
+    if (sourceNode && targetNode) {
+      this.sourceLabels = sourceNode.label;
+      this.targetLabels = targetNode.label;
+    } else {
+      console.error('Source or target node not found.');
+    }
   }
 
   public closeModal(modalRef: string): void {

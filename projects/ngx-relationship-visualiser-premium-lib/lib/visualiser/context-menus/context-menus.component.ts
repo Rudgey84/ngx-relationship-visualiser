@@ -44,6 +44,7 @@ export class ContextMenusComponent {
       open: true,
       data: this.currentMatchingLink
     };
+
     if (this.currentMatchingLink) {
       this.editLinksContextMenuEvent.emit(payload);
     } else {

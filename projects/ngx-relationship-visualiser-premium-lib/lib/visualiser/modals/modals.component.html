@@ -233,11 +233,6 @@
               'link-line-unconfirmed': createLinkForm.get('lineStyle').value === 'Dotted'
             }"
           >
-            <div *ngIf="createLinkForm.get('label')?.value?.length" class="text-center">
-              <span *ngFor="let label of createLinkForm.get('label').value">
-                <p>{{ label.label }}</p>
-              </span>
-            </div>
           </div>
           <div class="entity-icon mr-3">
             <img [src]="'https://stackblitz.com/tom.png'" />
@@ -251,12 +246,17 @@
           </div>
         </div>
         <div class="d-flex justify-content-between mb-3">
-          <p class="text-left d-block font-weight-bold" style="font-size: 12px">
-            {{ editLinksData?.target }}
-          </p>
-          <p class="text-right d-block font-weight-bold" style="font-size: 12px">
-            {{ editLinksData?.source }}
-          </p>
+          <div class="text-left d-block font-weight-bold" style="font-size: 12px">
+            <span class="d-block" *ngFor="let label of targetLabels">{{ label }}</span>
+          </div>
+          <div class="text-right d-block font-weight-bold" style="font-size: 12px">
+            <span class="d-block" *ngFor="let label of sourceLabels">{{ label }}</span>
+          </div>
+        </div>
+        <div *ngIf="createLinkForm.get('label')?.value?.length" class="labelPosition text-center">
+          <span *ngFor="let label of createLinkForm.get('label').value">
+            <span class="d-block">{{ label.label }}</span>
+          </span>
         </div>
       </div>
       <div class="form-group">
