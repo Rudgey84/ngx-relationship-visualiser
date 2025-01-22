@@ -8,10 +8,11 @@ import fontAwesomeIcons from '../../models/font-awesome-icons';
 @Component({
   selector: 'app-modals',
   templateUrl: './modals.component.html',
+  styleUrls: ['./modals.component.scss']
 })
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
-  @Input() editNodeData: any;
-  @Input() editLinksData: any;
+  @Input() editNodeData: Node;
+  @Input() editLinksData: Link;
   @Output() closeModalEvent = new EventEmitter<string>();
   @Output() createEditLinkEvent = new EventEmitter<{ payload: Link, source: string }>();
   @Output() createEditNodeEvent = new EventEmitter<{ payload: Node, source: string }>();

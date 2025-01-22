@@ -215,20 +215,56 @@
   </div>
   <div class="modal-body">
     <form [formGroup]="createLinkForm">
+      <div class="col-sm-12 d-flex flex-column">
+        <div class="d-flex mb-3">
+          <div class="entity-icon">
+            <span><i class="fas fa-arrow-left"></i></span>
+            <span class="arrow">
+              <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
+              <label class="d-none form-check-label" for="leftArrow"></label>
+            </span>
+          </div>
+          <div class="entity-icon ml-3">
+            <img [src]="'https://stackblitz.com/tom.png'" />
+          </div>
+          <div
+            [ngClass]="{
+              'link-line-confirmed': createLinkForm.get('lineStyle').value === 'Solid',
+              'link-line-unconfirmed': createLinkForm.get('lineStyle').value === 'Dotted'
+            }"
+          >
+            <div *ngIf="createLinkForm.get('label')?.value?.length" class="text-center">
+              <span *ngFor="let label of createLinkForm.get('label').value">
+                <p>{{ label.label }}</p>
+              </span>
+            </div>
+          </div>
+          <div class="entity-icon mr-3">
+            <img [src]="'https://stackblitz.com/tom.png'" />
+          </div>
+          <div class="entity-icon">
+            <span><i class="fas fa-arrow-right"></i></span>
+            <span class="arrow">
+              <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
+              <label class="form-check-label" for="rightArrow"></label>
+            </span>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <p class="text-left d-block font-weight-bold" style="font-size: 12px">
+            {{ editLinksData?.target }}
+          </p>
+          <p class="text-right d-block font-weight-bold" style="font-size: 12px">
+            {{ editLinksData?.source }}
+          </p>
+        </div>
+      </div>
       <div class="form-group">
         <label for="lineStyle">Line Style</label>
         <select id="lineStyle" formControlName="lineStyle" class="form-control">
           <option value="Solid">Solid</option>
           <option value="Dotted">Dotted</option>
         </select>
-      </div>
-      <div class="form-group form-check">
-        <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
-        <label for="sourceArrow">Source Arrow</label>
-      </div>
-      <div class="form-group form-check">
-        <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
-        <label for="targetArrow">Target Arrow</label>
       </div>
 
       <div class="form-group">
