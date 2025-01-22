@@ -27,11 +27,11 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   readonly defaultModalConfig = { class: 'modal-xl' };
   public fontAwesomeIcons = fontAwesomeIcons;
 
-    // virtual scroll
-    loading = false;
-    iconsBuffer = [];
-    numberOfItemsFromEndBeforeFetchingMore = 10;
-    bufferSize = 50;
+  // virtual scroll
+  loading = false;
+  iconsBuffer = [];
+  numberOfItemsFromEndBeforeFetchingMore = 10;
+  bufferSize = 50;
 
   constructor(private modalService: BsModalService, fb: FormBuilder) {
     super(fb);
@@ -55,11 +55,17 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
 
     if (template === this.editLinksModal && this.editLinksData) {
+      this.resetLinksForm();
       this.populateEditLinkForm(this.editLinksData);
-    } 
+    }
 
-    this.resetLinksForm();
-    this.resetNodeForm();
+    if (template === this.createLinkModal) {
+      this.resetLinksForm();
+    }
+
+    if (template === this.createNodeModal) {
+      this.resetNodeForm();
+    }
 
     this.modalRef = this.modalService.show(template, this.defaultModalConfig);
   }
