@@ -79,7 +79,6 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   }
 
   public async findEditLabelsAndImagesfromIDs() {
-    
     // Check if the structure of editLinksData matches the desired format
     if (this.editLinksData.dataId && this.editLinksData.source && this.editLinksData.target) {
       const data = await this.dexieService.getGraphData(this.editLinksData.dataId);
@@ -105,7 +104,6 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
       this.targetImageUrl = this.editLinksData[1].imageUrl;
       this.sourceIcon = this.editLinksData[0].icon;
       this.targetIcon = this.editLinksData[1].icon;
-      console.log("EditLinksData", this.editLinksData[0]);
       console.warn('editLinksData structure does not match the desired format.');
     }
   }

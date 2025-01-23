@@ -509,7 +509,9 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
 
   public handleCreateLinksEvent(event: { open: boolean; data: any }) {
     if (event.open) {
-      this.editLinksData = { ...event.data, dataId: this.dataId };
+      // Make sure that the source is always the smaller ID
+      const sortedData = event.data.sort((a, b) => Number(a.id) - Number(b.id));
+      this.editLinksData = { ...sortedData, dataId: this.dataId };
       this.modalsComponent.openModal(this.modalsComponent.createLinkModal);
     }
   }
