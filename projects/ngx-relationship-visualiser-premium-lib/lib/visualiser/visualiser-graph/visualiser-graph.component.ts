@@ -309,6 +309,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     const { payload, source } = linkData;
     // Ensure that exactly two nodes are selected
     if (this.selectedNodesArray.length === 2) {
+      // Make sure that the source is always the smaller ID
+      this.selectedNodesArray = this.selectedNodesArray.sort((a, b) => Number(a.id) - Number(b.id));
       const sourceNode = this.selectedNodesArray[0];
       const targetNode = this.selectedNodesArray[1];
 
@@ -501,6 +503,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   public handleEditLinksEvent(event: { open: boolean; data: any }) {
     if (event.open) {
       this.editLinksData = { ...event.data, dataId: this.dataId };
+
       this.modalsComponent.openModal(this.modalsComponent.editLinksModal);
     }
   }

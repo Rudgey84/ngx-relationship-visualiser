@@ -29,6 +29,10 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   public fontAwesomeIcons = fontAwesomeIcons;
   public sourceLabels: string[] = [];
   public targetLabels: string[] = [];
+  public sourceImageUrl: string;
+  public targetImageUrl: string;
+  public sourceIcon: string;
+  public targetIcon: string;
 
   // virtual scroll
   loading = false;
@@ -78,10 +82,13 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     const data = await this.dexieService.getGraphData(this.editLinksData.dataId);
     const sourceNode = data.nodes.find(node => node.id === this.editLinksData.source);
     const targetNode = data.nodes.find(node => node.id === this.editLinksData.target);
-
     if (sourceNode && targetNode) {
       this.sourceLabels = sourceNode.label;
       this.targetLabels = targetNode.label;
+      this.sourceImageUrl = sourceNode.imageUrl;
+      this.targetImageUrl = targetNode.imageUrl;
+      this.sourceIcon = sourceNode.icon;
+      this.targetIcon = targetNode.icon;
     } else {
       console.error('Source or target node not found.');
     }

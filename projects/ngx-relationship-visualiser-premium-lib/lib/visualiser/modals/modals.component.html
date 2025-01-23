@@ -217,27 +217,37 @@
     <form [formGroup]="createLinkForm">
       <div class="col-sm-12 d-flex flex-column">
         <div class="d-flex mb-3">
-          <div class="entity-icon">
+          <div class="iconImage">
             <span><i class="fas fa-arrow-left"></i></span>
             <span class="arrow">
               <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
               <label class="d-none form-check-label" for="leftArrow"></label>
             </span>
           </div>
-          <div class="entity-icon ml-3">
-            <img [src]="'https://stackblitz.com/tom.png'" />
+          <div class="iconImage ml-3">
+            <ng-container *ngIf="targetImageUrl; else targetIconTemplate">
+              <img class="imageUrl" class="imageUrl" [src]="targetImageUrl" />
+            </ng-container>
+            <ng-template #targetIconTemplate>
+              <i class="fa-solid fa-2x">{{targetIcon}}</i>
+            </ng-template>
           </div>
           <div
             [ngClass]="{
-              'link-line-confirmed': createLinkForm.get('lineStyle').value === 'Solid',
-              'link-line-unconfirmed': createLinkForm.get('lineStyle').value === 'Dotted'
+              'link-line-solid': createLinkForm.get('lineStyle').value === 'Solid',
+              'link-line-dotted': createLinkForm.get('lineStyle').value === 'Dotted'
             }"
           >
           </div>
-          <div class="entity-icon mr-3">
-            <img [src]="'https://stackblitz.com/tom.png'" />
+          <div class="iconImage mr-3">
+            <ng-container *ngIf="sourceImageUrl; else sourceIconTemplate">
+              <img [src]="sourceImageUrl" />
+            </ng-container>
+            <ng-template #sourceIconTemplate>
+              <i class="fa-solid fa-2x">{{sourceIcon}}</i>
+            </ng-template>
           </div>
-          <div class="entity-icon">
+          <div class="iconImage">
             <span><i class="fas fa-arrow-right"></i></span>
             <span class="arrow">
               <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">

@@ -100,8 +100,8 @@ export class VisualiserGraphService {
         .style('stroke', 'none');
     }
 
-    createMarker('arrowheadTarget', 0, 'M 0,-5 L 10 ,0 L 0,5');
-    createMarker('arrowheadSource', 2, 'M 10 -5 L 0 0 L 10 5');
+    createMarker('arrowheadSource', 0, 'M 0,-5 L 10 ,0 L 0,5');
+    createMarker('arrowheadTarget', 2, 'M 10 -5 L 0 0 L 10 5');
 
     return svg;
   }
@@ -949,14 +949,14 @@ export class VisualiserGraphService {
         return `${source}_${target}${suffix}`;
       })
       .attr('marker-end', function (d) {
-        if (d.parentTargetArrow === true) {
-          return 'url(#arrowheadTarget)';
+        if (d.parentSourceArrow === true) {
+          return 'url(#arrowheadSource)';
         }
         return null;
       })
       .attr('marker-start', function (d) {
-        if (d.parentSourceArrow === true) {
-          return 'url(#arrowheadSource)';
+        if (d.parentTargetArrow === true) {
+          return 'url(#arrowheadTarget)';
         }
         return null;
       });
