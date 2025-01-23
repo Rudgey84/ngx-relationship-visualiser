@@ -47,7 +47,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   ngOnChanges(changes: SimpleChanges) {
     if (changes.editLinksData && this.editLinksData) {
       this.resetLinksForm();
-      this.findLabelsfromIDs()
+      this.findEditLabelsAndImagesfromIDs()
       this.populateEditLinkForm(this.editLinksData);
     }
     if (changes.editNodeData && this.editNodeData) {
@@ -63,11 +63,11 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
     if (template === this.editLinksModal && this.editLinksData) {
       this.resetLinksForm();
-      this.findLabelsfromIDs();
+      this.findEditLabelsAndImagesfromIDs();
       this.populateEditLinkForm(this.editLinksData);
     }
 
-    if (template === this.createLinkModal) {
+    if (template === this.createLinkModal && this.editLinksData) {
       this.resetLinksForm();
     }
 
@@ -78,20 +78,45 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     this.modalRef = this.modalService.show(template, this.defaultModalConfig);
   }
 
-  public async findLabelsfromIDs() {
-    const data = await this.dexieService.getGraphData(this.editLinksData.dataId);
-    const sourceNode = data.nodes.find(node => node.id === this.editLinksData.source);
-    const targetNode = data.nodes.find(node => node.id === this.editLinksData.target);
-    if (sourceNode && targetNode) {
-      this.sourceLabels = sourceNode.label;
-      this.targetLabels = targetNode.label;
-      this.sourceImageUrl = sourceNode.imageUrl;
-      this.targetImageUrl = targetNode.imageUrl;
-      this.sourceIcon = sourceNode.icon;
-      this.targetIcon = targetNode.icon;
+  public async findEditLabelsAndImagesfromIDs() {
+    
+    // Check if the structure of editLinksData matches the desired format
+    if (this.editLinksData.dataId && this.editLinksData.source && this.editLinksData.target) {
+      const data = await this.dexieService.getGraphData(this.editLinksData.dataId);
+      
+      const sourceNode = data.nodes.find(node => node.id === this.editLinksData.source);
+      const targetNode = data.nodes.find(node => node.id === this.editLinksData.target);
+      
+      if (sourceNode && targetNode) {
+        this.sourceLabels = sourceNode.label;
+        this.targetLabels = targetNode.label;
+        this.sourceImageUrl = sourceNode.imageUrl;
+        this.targetImageUrl = targetNode.imageUrl;
+        this.sourceIcon = sourceNode.icon;
+        this.targetIcon = targetNode.icon;
+      } else {
+        console.error('Source or target node not found.');
+      }
     } else {
-      console.error('Source or target node not found.');
+      this.reset();
+      this.sourceLabels = this.editLinksData[0].label;
+      this.targetLabels = this.editLinksData[1].label;
+      this.sourceImageUrl = this.editLinksData[0].imageUrl;
+      this.targetImageUrl = this.editLinksData[1].imageUrl;
+      this.sourceIcon = this.editLinksData[0].icon;
+      this.targetIcon = this.editLinksData[1].icon;
+      console.log("EditLinksData", this.editLinksData[0]);
+      console.warn('editLinksData structure does not match the desired format.');
     }
+  }
+
+  public reset() {
+    this.sourceLabels = [];
+    this.targetLabels = [];
+    this.sourceImageUrl = '';
+    this.targetImageUrl = '';
+    this.sourceIcon = '';
+    this.targetIcon = '';
   }
 
   public closeModal(modalRef: string): void {

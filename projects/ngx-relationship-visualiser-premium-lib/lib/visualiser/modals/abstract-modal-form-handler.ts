@@ -85,7 +85,7 @@ export abstract class AbstractModalFormHandler {
 
   protected populateEditLinkForm(data: Link) {
     this.createLinkForm.patchValue({
-      lineStyle: data.lineStyle,
+      lineStyle: data.lineStyle || 'Dotted',
       sourceArrow: data.sourceArrow,
       targetArrow: data.targetArrow
     });

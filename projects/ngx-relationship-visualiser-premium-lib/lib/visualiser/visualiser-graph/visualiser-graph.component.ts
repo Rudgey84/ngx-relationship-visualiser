@@ -503,8 +503,14 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   public handleEditLinksEvent(event: { open: boolean; data: any }) {
     if (event.open) {
       this.editLinksData = { ...event.data, dataId: this.dataId };
-
       this.modalsComponent.openModal(this.modalsComponent.editLinksModal);
+    }
+  }
+
+  public handleCreateLinksEvent(event: { open: boolean; data: any }) {
+    if (event.open) {
+      this.editLinksData = { ...event.data, dataId: this.dataId };
+      this.modalsComponent.openModal(this.modalsComponent.createLinkModal);
     }
   }
 

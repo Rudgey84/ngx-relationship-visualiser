@@ -18,6 +18,7 @@ export class ContextMenusComponent {
   @Output() editLinksContextMenuEvent = new EventEmitter<any>();
 
   public currentMatchingLink: any = null;
+  private currentItem: any = null;
 
   editNode() {
     this.editNodeContextMenuEvent.emit(true);
@@ -32,7 +33,11 @@ export class ContextMenusComponent {
   }
 
   createLink() {
-    this.createLinkContextMenuEvent.emit(true);
+    const payload = {
+      open: true,
+      data: this.currentItem.selectedNodes
+    };
+    this.createLinkContextMenuEvent.emit(payload);
   }
 
   editLinkLabel() {
@@ -53,6 +58,7 @@ export class ContextMenusComponent {
   }
 
   public linksExist = (item: any): boolean => {
+    this.currentItem = item;
     const matchingLink = this.checkLinkBetweenSelectedNodes(item);
 
     if (matchingLink) {
@@ -65,6 +71,7 @@ export class ContextMenusComponent {
   };
 
   public linksDoNotExist = (item: any): boolean => {
+    this.currentItem = item;
     const matchingLink = this.checkLinkBetweenSelectedNodes(item);
 
     if (!matchingLink) {
@@ -73,8 +80,7 @@ export class ContextMenusComponent {
       return false;
     }
   };
-
-
+  
   private checkLinkBetweenSelectedNodes(payload) {
     if (!payload || !payload.selectedNodes) {
       console.warn("Payload or selectedNodes is undefined.");

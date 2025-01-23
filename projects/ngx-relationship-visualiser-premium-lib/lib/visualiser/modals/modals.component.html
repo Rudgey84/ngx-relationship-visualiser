@@ -226,7 +226,7 @@
           </div>
           <div class="iconImage ml-3">
             <ng-container *ngIf="targetImageUrl; else targetIconTemplate">
-              <img class="imageUrl" class="imageUrl" [src]="targetImageUrl" />
+              <img class="imageUrl" [src]="targetImageUrl" />
             </ng-container>
             <ng-template #targetIconTemplate>
               <i class="fa-solid fa-2x">{{targetIcon}}</i>
@@ -241,7 +241,7 @@
           </div>
           <div class="iconImage mr-3">
             <ng-container *ngIf="sourceImageUrl; else sourceIconTemplate">
-              <img [src]="sourceImageUrl" />
+              <img class="imageUrl" [src]="sourceImageUrl" />
             </ng-container>
             <ng-template #sourceIconTemplate>
               <i class="fa-solid fa-2x">{{sourceIcon}}</i>
@@ -265,7 +265,7 @@
         </div>
         <div *ngIf="createLinkForm.get('label')?.value?.length" class="labelPosition text-center">
           <span *ngFor="let label of createLinkForm.get('label').value">
-            <span class="d-block">{{ label.label }}</span>
+            <span class="d-block">{{ label.label }}  <span style="color: #856404;" *ngIf="label.linkIcon"><i class="fas fa-link"></i></span></span>
           </span>
         </div>
       </div>
@@ -315,20 +315,66 @@
   </div>
   <div class="modal-body">
     <form [formGroup]="createLinkForm">
+      <div class="col-sm-12 d-flex flex-column">
+        <div class="d-flex mb-3">
+          <div class="iconImage">
+            <span><i class="fas fa-arrow-left"></i></span>
+            <span class="arrow">
+              <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
+              <label class="d-none form-check-label" for="leftArrow"></label>
+            </span>
+          </div>
+          <div class="iconImage ml-3">
+            <ng-container *ngIf="targetImageUrl; else targetIconTemplate">
+              <img class="imageUrl" [src]="targetImageUrl" />
+            </ng-container>
+            <ng-template #targetIconTemplate>
+              <i class="fa-solid fa-2x">{{targetIcon}}</i>
+            </ng-template>
+          </div>
+          <div
+            [ngClass]="{
+              'link-line-solid': createLinkForm.get('lineStyle').value === 'Solid',
+              'link-line-dotted': createLinkForm.get('lineStyle').value === 'Dotted'
+            }"
+          >
+          </div>
+          <div class="iconImage mr-3">
+            <ng-container *ngIf="sourceImageUrl; else sourceIconTemplate">
+              <img class="imageUrl" [src]="sourceImageUrl" />
+            </ng-container>
+            <ng-template #sourceIconTemplate>
+              <i class="fa-solid fa-2x">{{sourceIcon}}</i>
+            </ng-template>
+          </div>
+          <div class="iconImage">
+            <span><i class="fas fa-arrow-right"></i></span>
+            <span class="arrow">
+              <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
+              <label class="form-check-label" for="rightArrow"></label>
+            </span>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <div class="text-left d-block font-weight-bold" style="font-size: 12px">
+            <span class="d-block" *ngFor="let label of targetLabels">{{ label }}</span>
+          </div>
+          <div class="text-right d-block font-weight-bold" style="font-size: 12px">
+            <span class="d-block" *ngFor="let label of sourceLabels">{{ label }}</span>
+          </div>
+        </div>
+        <div *ngIf="createLinkForm.get('label')?.value?.length" class="labelPosition text-center">
+          <span *ngFor="let label of createLinkForm.get('label').value">
+            <span class="d-block">{{ label.label }}  <span style="color: #856404;" *ngIf="label.linkIcon"><i class="fas fa-link"></i></span></span>
+          </span>
+        </div>
+      </div>
       <div class="form-group">
         <label for="lineStyle">Line Style</label>
         <select id="lineStyle" formControlName="lineStyle" class="form-control">
           <option value="Solid">Solid</option>
           <option value="Dotted">Dotted</option>
         </select>
-      </div>
-      <div class="form-group form-check">
-        <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
-        <label for="sourceArrow">Source Arrow</label>
-      </div>
-      <div class="form-group form-check">
-        <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
-        <label for="targetArrow">Target Arrow</label>
       </div>
 
       <div class="form-group">
