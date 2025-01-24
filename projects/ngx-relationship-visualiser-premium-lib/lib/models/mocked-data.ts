@@ -49,6 +49,7 @@ export const MOCKEDDATA: Data = {
       additionalIcon: '\uf1e3',
     },
   ],
+  // Make sure that the source is always the smaller ID
   links: [
     {
       source: '123',
@@ -106,25 +107,25 @@ export const MOCKEDDATA: Data = {
       ],
     },
     {
-      source: '789',
-      target: '123',
+      source: '123',
+      target: '789',
       lineStyle: 'Dotted',
       sourceArrow: true,
       targetArrow: true,
-      linkId: '789_123',
+      linkId: '123_789',
       relationships: [
         {
           labelIndex: 5,
           label: 'Drink in the same pub',
-          source: '789',
-          target: '123',
+          source: '123',
+          target: '789',
           linkIcon: true,
         },
         {
           labelIndex: 6,
           label: 'Drinking friends',
-          source: '789',
-          target: '123',
+          source: '123',
+          target: '789',
           linkIcon: false,
         },
       ],

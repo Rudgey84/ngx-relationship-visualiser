@@ -4,13 +4,15 @@ import { FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
 import { Link, Node } from '../../models/data.interface';
 import fontAwesomeIcons from '../../models/font-awesome-icons';
+import { DexieService } from '../../db/graphDatabase';
 
 @Component({
   selector: 'app-modals',
   templateUrl: './modals.component.html',
+  styleUrls: ['./modals.component.scss']
 })
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
-  @Input() editNodeData: any;
+  @Input() editNodeData: Node;
   @Input() editLinksData: any;
   @Output() closeModalEvent = new EventEmitter<string>();
   @Output() createEditLinkEvent = new EventEmitter<{ payload: Link, source: string }>();
@@ -25,6 +27,12 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   public modalRef?: BsModalRef;
   readonly defaultModalConfig = { class: 'modal-xl' };
   public fontAwesomeIcons = fontAwesomeIcons;
+  public sourceLabels: string[] = [];
+  public targetLabels: string[] = [];
+  public sourceImageUrl: string;
+  public targetImageUrl: string;
+  public sourceIcon: string;
+  public targetIcon: string;
 
   // virtual scroll
   loading = false;
@@ -32,13 +40,14 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   numberOfItemsFromEndBeforeFetchingMore = 10;
   bufferSize = 50;
 
-  constructor(private modalService: BsModalService, fb: FormBuilder) {
+  constructor(private modalService: BsModalService, fb: FormBuilder, private dexieService: DexieService) {
     super(fb);
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.editLinksData && this.editLinksData) {
       this.resetLinksForm();
+      this.findEditLabelsAndImagesfromIDs()
       this.populateEditLinkForm(this.editLinksData);
     }
     if (changes.editNodeData && this.editNodeData) {
@@ -52,13 +61,13 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
       console.error('Template is required to open a modal.');
       return null;
     }
-
     if (template === this.editLinksModal && this.editLinksData) {
       this.resetLinksForm();
+      this.findEditLabelsAndImagesfromIDs();
       this.populateEditLinkForm(this.editLinksData);
     }
 
-    if (template === this.createLinkModal) {
+    if (template === this.createLinkModal && this.editLinksData) {
       this.resetLinksForm();
     }
 
@@ -67,6 +76,45 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
 
     this.modalRef = this.modalService.show(template, this.defaultModalConfig);
+  }
+
+  public async findEditLabelsAndImagesfromIDs() {
+    // Check if the structure of editLinksData matches the desired format
+    if (this.editLinksData.dataId && this.editLinksData.source && this.editLinksData.target) {
+      const data = await this.dexieService.getGraphData(this.editLinksData.dataId);
+      
+      const sourceNode = data.nodes.find(node => node.id === this.editLinksData.source);
+      const targetNode = data.nodes.find(node => node.id === this.editLinksData.target);
+      
+      if (sourceNode && targetNode) {
+        this.sourceLabels = sourceNode.label;
+        this.targetLabels = targetNode.label;
+        this.sourceImageUrl = sourceNode.imageUrl;
+        this.targetImageUrl = targetNode.imageUrl;
+        this.sourceIcon = sourceNode.icon;
+        this.targetIcon = targetNode.icon;
+      } else {
+        console.error('Source or target node not found.');
+      }
+    } else {
+      this.reset();
+      this.sourceLabels = this.editLinksData[0].label;
+      this.targetLabels = this.editLinksData[1].label;
+      this.sourceImageUrl = this.editLinksData[0].imageUrl;
+      this.targetImageUrl = this.editLinksData[1].imageUrl;
+      this.sourceIcon = this.editLinksData[0].icon;
+      this.targetIcon = this.editLinksData[1].icon;
+      console.warn('editLinksData structure does not match the desired format.');
+    }
+  }
+
+  public reset() {
+    this.sourceLabels = [];
+    this.targetLabels = [];
+    this.sourceImageUrl = '';
+    this.targetImageUrl = '';
+    this.sourceIcon = '';
+    this.targetIcon = '';
   }
 
   public closeModal(modalRef: string): void {

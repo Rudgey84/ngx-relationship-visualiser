@@ -34,6 +34,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   public width;
   public showSearch: boolean = false;
   public savedGraphData: Data;
+  public dataId: string;
   public showConfirmation: boolean = false;
   public buttonBarRightPosition: string;
   public editLinksData: any = null;
@@ -58,6 +59,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     }
 
     this.savedGraphData = data;
+    this.dataId = data.dataId;
 
     // Timeout: The input arrives before the svg is rendered, therefore the nativeElement does not exist
     setTimeout(async () => {
@@ -193,7 +195,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     event.preventDefault();
 
     // Update context menu items based on data from Dexie
-    const updatedData = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+    const updatedData = await this.dexieService.getGraphData(this.dataId);
     if (this.selectedNodesArray?.length === 2) {
       item.graphData = updatedData;
     }
@@ -251,7 +253,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
   
-    const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+    const data = await this.dexieService.getGraphData(this.dataId);
     const { payload, source } = nodeData;
   
     // Check if the node already exists
@@ -307,11 +309,13 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     const { payload, source } = linkData;
     // Ensure that exactly two nodes are selected
     if (this.selectedNodesArray.length === 2) {
+      // Make sure that the source is always the smaller ID
+      this.selectedNodesArray = this.selectedNodesArray.sort((a, b) => Number(a.id) - Number(b.id));
       const sourceNode = this.selectedNodesArray[0];
       const targetNode = this.selectedNodesArray[1];
 
       // Retrieve the saved graph data from Dexie
-      const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+      const data = await this.dexieService.getGraphData(this.dataId);
 
       // Find the next available labelIndex
       const allIndexes = data.links.reduce((acc, link) => {
@@ -388,7 +392,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       confirmButtonText: "Delete node"
     }).then(async(result) => {
       if (result.isConfirmed) {
-        const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+        const data = await this.dexieService.getGraphData(this.dataId);
 
         // Remove the node with the matching id
         data.nodes = data.nodes.filter(node => node.id !== this.selectedNodeId);
@@ -426,7 +430,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     }).then(async(result) => {
       if (result.isConfirmed) {
 
-        const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+        const data = await this.dexieService.getGraphData(this.dataId);
         const existingLinkIndex = data.links.findIndex(link => link.linkId === linkId);
         if (existingLinkIndex !== -1) {
           data.links.splice(existingLinkIndex, 1);
@@ -462,12 +466,11 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       confirmButtonText: "Update link label"
     }).then(async (result) => {
       if (result.isConfirmed) {
-        console.log(result.value);
           // Update the label property with the result
           this.selectedLinkArray[0].label = result;
 
           // Retrieve the saved graph data from Dexie
-          const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+          const data = await this.dexieService.getGraphData(this.dataId);
 
           // Find the link in the data using source and target IDs
           const link = data.links.find(link =>
@@ -499,15 +502,24 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
 
   public handleEditLinksEvent(event: { open: boolean; data: any }) {
     if (event.open) {
+      this.editLinksData = { ...event.data, dataId: this.dataId };
       this.modalsComponent.openModal(this.modalsComponent.editLinksModal);
-      this.editLinksData = event.data;
+    }
+  }
+
+  public handleCreateLinksEvent(event: { open: boolean; data: any }) {
+    if (event.open) {
+      // Make sure that the source is always the smaller ID
+      const sortedData = event.data.sort((a, b) => Number(a.id) - Number(b.id));
+      this.editLinksData = { ...sortedData, dataId: this.dataId };
+      this.modalsComponent.openModal(this.modalsComponent.createLinkModal);
     }
   }
 
   public async handleEditNodesEvent(event) {
     if (event) {
       this.modalsComponent.openModal(this.modalsComponent.editNodeModal);
-      const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+      const data = await this.dexieService.getGraphData(this.dataId);
       this.editNodeData = data.nodes.find(node => node.id === this.selectedNodeId);
     }
   }
@@ -518,7 +530,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+    const data = await this.dexieService.getGraphData(this.dataId);
     this.disableButtons(true);
     this.visualiserGraphService.resetGraph(
       data,
@@ -534,7 +546,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    const data = await this.dexieService.getGraphData(this.savedGraphData.dataId);
+    const data = await this.dexieService.getGraphData(this.dataId);
     const newDagreLayout = this.dagreNodesOnlyLayout.initRenderLayout(data);
 
     this.visualiserGraphService.resetGraph(
