@@ -12,6 +12,7 @@ export declare class ContextMenusComponent {
     editLinkLabelContextMenuEvent: EventEmitter<any>;
     editLinksContextMenuEvent: EventEmitter<any>;
     currentMatchingLink: any;
+    private currentItem;
     editNode(): void;
     findNodes(): void;
     createNode(): void;

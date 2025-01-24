@@ -22,6 +22,7 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     width: any;
     showSearch: boolean;
     savedGraphData: Data;
+    dataId: string;
     showConfirmation: boolean;
     buttonBarRightPosition: string;
     editLinksData: any;
@@ -53,6 +54,10 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     onDeleteLink(linkId: any): Promise<void>;
     onEditLinkLabel(): Promise<void>;
     handleEditLinksEvent(event: {
+        open: boolean;
+        data: any;
+    }): void;
+    handleCreateLinksEvent(event: {
         open: boolean;
         data: any;
     }): void;

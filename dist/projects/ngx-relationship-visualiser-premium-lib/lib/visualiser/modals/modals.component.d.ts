@@ -3,10 +3,12 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
 import { Link, Node } from '../../models/data.interface';
+import { DexieService } from '../../db/graphDatabase';
 import * as i0 from "@angular/core";
 export declare class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
     private modalService;
-    editNodeData: any;
+    private dexieService;
+    editNodeData: Node;
     editLinksData: any;
     closeModalEvent: EventEmitter<string>;
     createEditLinkEvent: EventEmitter<{
@@ -32,13 +34,21 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
         name: string;
         icon: string;
     }[];
+    sourceLabels: string[];
+    targetLabels: string[];
+    sourceImageUrl: string;
+    targetImageUrl: string;
+    sourceIcon: string;
+    targetIcon: string;
     loading: boolean;
     iconsBuffer: any[];
     numberOfItemsFromEndBeforeFetchingMore: number;
     bufferSize: number;
-    constructor(modalService: BsModalService, fb: FormBuilder);
+    constructor(modalService: BsModalService, fb: FormBuilder, dexieService: DexieService);
     ngOnChanges(changes: SimpleChanges): void;
     openModal(template: TemplateRef<any>): any;
+    findEditLabelsAndImagesfromIDs(): Promise<void>;
+    reset(): void;
     closeModal(modalRef: string): void;
     createEditLink(source: 'editLinkModal' | 'createLinkModal'): void;
     createEditNode(source: 'editNodeModal' | 'createNodeModal'): void;
