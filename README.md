@@ -8,8 +8,6 @@ A D3 force-directed-graph, implemented in Typescript for Angular, generates a vi
 
 [Video Demo](https://github.com/user-attachments/assets/074f942a-3351-42df-ac39-c07e612db412)
 
-Live Demo [ngx-relationship-visualiser](https://rudgey84.github.io/ngx-relationship-visualiser/)
-
 Playground [ngx-relationship-visualiser StackBlitz playground](https://stackblitz.com/edit/ngx-relationship-visualiser)
 
 Live Demo Premium [ngx-relationship-visualiser-premium](https://rudgey84.github.io/ngx-relationship-visualiser-premium/)
