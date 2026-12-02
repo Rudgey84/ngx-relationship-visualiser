@@ -1,11 +1,19 @@
 import { Subject, ReplaySubject } from 'rxjs';
 import { DexieService } from '../../db/graphDatabase';
+import { Node } from '../../models/data.interface';
 import * as i0 from "@angular/core";
+interface SelectableNode extends Node {
+    x?: number;
+    y?: number;
+    selected?: boolean;
+    previouslySelected?: boolean;
+    newItem?: boolean;
+}
 export declare class VisualiserGraphService {
     private dexieService;
     constructor(dexieService: DexieService);
     links: any[];
-    nodes: any[];
+    nodes: SelectableNode[];
     gBrush: any;
     brushMode: boolean;
     brushing: boolean;
@@ -15,7 +23,7 @@ export declare class VisualiserGraphService {
     zoomToFit: boolean;
     resetSearch: any;
     /** RxJS subject to listen for updates of the selection */
-    selectedNodesArray: Subject<any[]>;
+    selectedNodesArray: Subject<SelectableNode[]>;
     dblClickNodePayload: Subject<unknown>;
     dblClickLinkPayload: Subject<unknown>;
     selectedLinkArray: Subject<unknown>;
@@ -32,3 +40,4 @@ export declare class VisualiserGraphService {
     static ɵfac: i0.ɵɵFactoryDeclaration<VisualiserGraphService, never>;
     static ɵprov: i0.ɵɵInjectableDeclaration<VisualiserGraphService>;
 }
+export {};

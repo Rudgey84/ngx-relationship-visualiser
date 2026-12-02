@@ -1,5 +1,11 @@
 import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
 import { ContextMenuComponent } from '@kreash/ngx-contextmenu';
+import { Data, Link, Node } from '../../models/data.interface';
+
+interface ContextMenuGraphData {
+  graphData: Data;
+  selectedNodes: Node[];
+}
 
 @Component({
   selector: 'app-context-menus',
@@ -11,14 +17,14 @@ export class ContextMenusComponent {
   @ViewChild('createEditLinkContextMenu') createEditLinkContextMenu: ContextMenuComponent;
   @ViewChild('editLinkLabelContextMenu') editLinkLabelContextMenu: ContextMenuComponent;
 
-  @Output() editNodeContextMenuEvent = new EventEmitter<any>();
-  @Output() findCreateNodesContextMenuEvent = new EventEmitter<any>();
-  @Output() createLinkContextMenuEvent = new EventEmitter<any>();
-  @Output() editLinkLabelContextMenuEvent = new EventEmitter<any>();
-  @Output() editLinksContextMenuEvent = new EventEmitter<any>();
+  @Output() editNodeContextMenuEvent = new EventEmitter<boolean>();
+  @Output() findCreateNodesContextMenuEvent = new EventEmitter<'findNodes' | 'createNode'>();
+  @Output() createLinkContextMenuEvent = new EventEmitter<{ open: boolean; data: Node[] }>();
+  @Output() editLinkLabelContextMenuEvent = new EventEmitter<boolean>();
+  @Output() editLinksContextMenuEvent = new EventEmitter<{ open: boolean; data: Link }>();
 
-  public currentMatchingLink: any = null;
-  private currentItem: any = null;
+  public currentMatchingLink: Link | null = null;
+  private currentItem: ContextMenuGraphData | null = null;
 
   editNode() {
     this.editNodeContextMenuEvent.emit(true);
@@ -33,6 +39,11 @@ export class ContextMenusComponent {
   }
 
   createLink() {
+    if (!this.currentItem) {
+      console.error('Selected graph data is required to create a link.');
+      return;
+    }
+
     const payload = {
       open: true,
       data: this.currentItem.selectedNodes
@@ -45,19 +56,17 @@ export class ContextMenusComponent {
   }
 
   editLinks() {
-    const payload = {
-      open: true,
-      data: this.currentMatchingLink
-    };
-
     if (this.currentMatchingLink) {
-      this.editLinksContextMenuEvent.emit(payload);
+      this.editLinksContextMenuEvent.emit({
+        open: true,
+        data: this.currentMatchingLink
+      });
     } else {
       console.warn("No matching link to edit.");
     }
   }
 
-  public linksExist = (item: any): boolean => {
+  public linksExist = (item: ContextMenuGraphData): boolean => {
     this.currentItem = item;
     const matchingLink = this.checkLinkBetweenSelectedNodes(item);
 
@@ -70,7 +79,7 @@ export class ContextMenusComponent {
     }
   };
 
-  public linksDoNotExist = (item: any): boolean => {
+  public linksDoNotExist = (item: ContextMenuGraphData): boolean => {
     this.currentItem = item;
     const matchingLink = this.checkLinkBetweenSelectedNodes(item);
 
@@ -81,7 +90,7 @@ export class ContextMenusComponent {
     }
   };
   
-  private checkLinkBetweenSelectedNodes(payload) {
+  private checkLinkBetweenSelectedNodes(payload: ContextMenuGraphData): Link | null {
     if (!payload || !payload.selectedNodes) {
       console.warn("Payload or selectedNodes is undefined.");
       return null;

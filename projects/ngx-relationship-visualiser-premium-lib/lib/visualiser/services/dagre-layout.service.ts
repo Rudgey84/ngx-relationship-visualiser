@@ -1,5 +1,25 @@
 import * as dagre from '@dagrejs/dagre';
 import { Injectable } from '@angular/core';
+import { Data, Link, Node } from '../../models/data.interface';
+
+interface LayoutNode extends Node {
+  dimension?: {
+    width: number;
+    height: number;
+  };
+}
+
+interface DagreNode extends dagre.Label {
+  id: string;
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+}
+
+interface DagreEdge extends Link, dagre.Label {}
+
+type LayoutData = Omit<Data, 'nodes'> & { nodes: LayoutNode[] };
 
 export enum Orientation {
   LEFT_TO_RIGHT = 'LR',
@@ -49,22 +69,22 @@ export class DagreNodesOnlyLayout {
     ranker: 'network-simplex',
   };
 
-  dagreGraph: any;
-  dagreNodes: any;
-  dagreEdges: any;
+  dagreGraph: dagre.graphlib.Graph;
+  dagreNodes: DagreNode[];
+  dagreEdges: DagreEdge[];
 
-  public renderLayout(graph) {
+  public renderLayout(graph: LayoutData): LayoutData {
     this.createDagreGraph(graph);
     dagre.layout(this.dagreGraph);
 
-    for (const dagreNodeId in this.dagreGraph._nodes) {
-      const dagreNode = this.dagreGraph._nodes[dagreNodeId];
-      const node = graph.nodes.find((n) => n.id === dagreNode.id);
+    for (const dagreNodeId of this.dagreGraph.nodes()) {
+      const dagreNode = this.dagreGraph.node(dagreNodeId);
+      const node = graph.nodes.find((n) => n.id === dagreNodeId);
 
       if (node.fx === null && node.fy === null) {
         // Check if the node has any associated edges
         const hasAssociatedEdges = graph.links.some(
-          (link) => link.source === dagreNode.id || link.target === dagreNode.id
+          (link) => link.source === dagreNodeId || link.target === dagreNodeId
         );
         if (hasAssociatedEdges) {
           node.fx = dagreNode.x;
@@ -81,17 +101,17 @@ export class DagreNodesOnlyLayout {
     return graph;
   }
 
-  public initRenderLayout(graph) {
+  public initRenderLayout(graph: LayoutData): LayoutData {
     this.createDagreGraph(graph);
     dagre.layout(this.dagreGraph);
     let minFy = Infinity;
-    for (const dagreNodeId in this.dagreGraph._nodes) {
-      const dagreNode = this.dagreGraph._nodes[dagreNodeId];
-      const node = graph.nodes.find((n) => n.id === dagreNode.id);
+    for (const dagreNodeId of this.dagreGraph.nodes()) {
+      const dagreNode = this.dagreGraph.node(dagreNodeId);
+      const node = graph.nodes.find((n) => n.id === dagreNodeId);
 
       // Check if the node has any associated edges
       const hasAssociatedEdges = graph.links.some(
-        (link) => link.source === dagreNode.id || link.target === dagreNode.id
+        (link) => link.source === dagreNodeId || link.target === dagreNodeId
       );
 
       if (hasAssociatedEdges) {
@@ -122,7 +142,7 @@ export class DagreNodesOnlyLayout {
     return graph;
   }
 
-  public createDagreGraph(graph): any {
+  public createDagreGraph(graph: LayoutData): dagre.graphlib.Graph {
     const settings = Object.assign({}, this.defaultSettings);
     this.dagreGraph = new dagre.graphlib.Graph({
       compound: settings.compound,
@@ -138,22 +158,21 @@ export class DagreNodesOnlyLayout {
       align: settings.align,
       acyclicer: settings.acyclicer,
       ranker: settings.ranker,
-      multigraph: settings.multigraph,
       compound: settings.compound,
     });
 
     this.dagreNodes = graph.nodes.map((n) => {
-      const node: any = Object.assign({}, n);
-      node.width = 20;
-      node.height = 20;
-      node.x = n.fx;
-      node.y = n.fy;
-      return node;
+      return {
+        id: n.id,
+        width: 20,
+        height: 20,
+        x: n.fx || 0,
+        y: n.fy || 0,
+      };
     });
 
     this.dagreEdges = graph.links.map((l) => {
-      const newLink: any = Object.assign({}, l);
-      return newLink;
+      return { ...l };
     });
 
     for (const node of this.dagreNodes) {

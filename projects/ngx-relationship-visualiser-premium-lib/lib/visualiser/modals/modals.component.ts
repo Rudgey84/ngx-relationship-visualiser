@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, OnChang
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
-import { Link, Node } from '../../models/data.interface';
+import { EditLinkData, EditLinksData, Link, Node } from '../../models/data.interface';
 import fontAwesomeIcons from '../../models/font-awesome-icons';
 import { DexieService } from '../../db/graphDatabase';
 
@@ -13,16 +13,16 @@ import { DexieService } from '../../db/graphDatabase';
 })
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
   @Input() editNodeData: Node;
-  @Input() editLinksData: any;
+  @Input() editLinksData: EditLinksData | null = null;
   @Output() closeModalEvent = new EventEmitter<string>();
   @Output() createEditLinkEvent = new EventEmitter<{ payload: Link, source: string }>();
   @Output() createEditNodeEvent = new EventEmitter<{ payload: Node, source: string }>();
-  @Output() deleteLinkEvent = new EventEmitter<any>();
-  @Output() deleteNodeEvent = new EventEmitter<any>();
-  @ViewChild('editNodeModal') editNodeModal: TemplateRef<any>;
-  @ViewChild('createNodeModal') createNodeModal: TemplateRef<any>;
-  @ViewChild('createLinkModal') createLinkModal: TemplateRef<any>;
-  @ViewChild('editLinksModal') editLinksModal: TemplateRef<any>;
+  @Output() deleteLinkEvent = new EventEmitter<string>();
+  @Output() deleteNodeEvent = new EventEmitter<boolean>();
+  @ViewChild('editNodeModal') editNodeModal: TemplateRef<unknown>;
+  @ViewChild('createNodeModal') createNodeModal: TemplateRef<unknown>;
+  @ViewChild('createLinkModal') createLinkModal: TemplateRef<unknown>;
+  @ViewChild('editLinksModal') editLinksModal: TemplateRef<unknown>;
 
   public modalRef?: BsModalRef;
   readonly defaultModalConfig = { class: 'modal-xl' };
@@ -45,7 +45,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.editLinksData && this.editLinksData) {
+    if (changes.editLinksData && this.editLinksData && !Array.isArray(this.editLinksData)) {
       this.resetLinksForm();
       this.findEditLabelsAndImagesfromIDs()
       this.populateEditLinkForm(this.editLinksData);
@@ -56,12 +56,16 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
   }
 
-  public openModal(template: TemplateRef<any>) {
+  public openModal(template: TemplateRef<unknown>) {
     if (!template) {
       console.error('Template is required to open a modal.');
       return null;
     }
-    if (template === this.editLinksModal && this.editLinksData) {
+    if (
+      template === this.editLinksModal &&
+      this.editLinksData &&
+      !Array.isArray(this.editLinksData)
+    ) {
       this.resetLinksForm();
       this.findEditLabelsAndImagesfromIDs();
       this.populateEditLinkForm(this.editLinksData);
@@ -79,13 +83,29 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   }
 
   public async findEditLabelsAndImagesfromIDs() {
-    // Check if the structure of editLinksData matches the desired format
-    if (this.editLinksData.dataId && this.editLinksData.source && this.editLinksData.target) {
-      const data = await this.dexieService.getGraphData(this.editLinksData.dataId);
-      
-      const sourceNode = data.nodes.find(node => node.id === this.editLinksData.source);
-      const targetNode = data.nodes.find(node => node.id === this.editLinksData.target);
-      
+    const editLinksData = this.editLinksData;
+    if (!editLinksData) {
+      return;
+    }
+
+    if (Array.isArray(editLinksData)) {
+      this.reset();
+      this.sourceLabels = editLinksData[0].label;
+      this.targetLabels = editLinksData[1].label;
+      this.sourceImageUrl = editLinksData[0].imageUrl;
+      this.targetImageUrl = editLinksData[1].imageUrl;
+      this.sourceIcon = editLinksData[0].icon;
+      this.targetIcon = editLinksData[1].icon;
+      return;
+    }
+
+    const linkData: EditLinkData = editLinksData;
+    if (linkData.dataId && linkData.source && linkData.target) {
+      const data = await this.dexieService.getGraphData(linkData.dataId);
+
+      const sourceNode = data.nodes.find(node => node.id === linkData.source);
+      const targetNode = data.nodes.find(node => node.id === linkData.target);
+
       if (sourceNode && targetNode) {
         this.sourceLabels = sourceNode.label;
         this.targetLabels = targetNode.label;
@@ -98,12 +118,6 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
       }
     } else {
       this.reset();
-      this.sourceLabels = this.editLinksData[0].label;
-      this.targetLabels = this.editLinksData[1].label;
-      this.sourceImageUrl = this.editLinksData[0].imageUrl;
-      this.targetImageUrl = this.editLinksData[1].imageUrl;
-      this.sourceIcon = this.editLinksData[0].icon;
-      this.targetIcon = this.editLinksData[1].icon;
       console.warn('editLinksData structure does not match the desired format.');
     }
   }
@@ -157,7 +171,13 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   }
 
   public deleteLink(): void {
-    const linkId = this.editLinksData.linkId;
+    const editLinksData = this.editLinksData;
+    if (!editLinksData || Array.isArray(editLinksData)) {
+      console.error('Link data is required to delete a link.');
+      return;
+    }
+
+    const linkId = editLinksData.linkId;
     this.deleteLinkEvent.emit(linkId);
     this.resetLinksForm();
     this.closeModal('modalRef');
@@ -168,7 +188,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   }
 
 
-  trackByFn(item: any) {
+  trackByFn(item: { id: number }) {
     return item.id;
   }
 

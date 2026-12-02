@@ -13,7 +13,7 @@ import { VisualiserGraphService } from '../services/visualiser-graph.service';
 import { DagreNodesOnlyLayout } from '../services/dagre-layout.service';
 import { ContextMenuService } from '@kreash/ngx-contextmenu';
 import { ContextMenusComponent } from '../context-menus/context-menus.component';
-import { Data, Link, Relationship } from '../../models/data.interface';
+import { Data, EditLinksData, Link, Node, Relationship } from '../../models/data.interface';
 import { ModalsComponent } from '../modals/modals.component';
 import { DexieService } from '../../db/graphDatabase';
 import Swal from 'sweetalert2'
@@ -26,7 +26,7 @@ import Swal from 'sweetalert2'
 export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   @ViewChild('svgId') graphElement: ElementRef;
   @ViewChild(ContextMenusComponent) public contextMenu: ContextMenusComponent;
-  @Output() saveGraphDataEvent = new EventEmitter<any>();
+  @Output() saveGraphDataEvent = new EventEmitter<Data>();
   public selectedNodesArray;
   public selectedNodeId;
   public selectedLinkArray;
@@ -37,8 +37,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   public dataId: string;
   public showConfirmation: boolean = false;
   public buttonBarRightPosition: string;
-  public editLinksData: any = null;
-  public editNodeData: any = null;
+  public editLinksData: EditLinksData | null = null;
+  public editNodeData: Node | null = null;
   @Input() readOnly: boolean = false;
   @Input() zoom: boolean = true;
   @Input() controls: boolean = true;
@@ -140,7 +140,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     }
   }
 
-  public onResize(event): void {
+  public onResize(): void {
     this.updateWidth();
   }
 
@@ -500,18 +500,18 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     });
   }
 
-  public handleEditLinksEvent(event: { open: boolean; data: any }) {
+  public handleEditLinksEvent(event: { open: boolean; data: Link }) {
     if (event.open) {
       this.editLinksData = { ...event.data, dataId: this.dataId };
       this.modalsComponent.openModal(this.modalsComponent.editLinksModal);
     }
   }
 
-  public handleCreateLinksEvent(event: { open: boolean; data: any }) {
+  public handleCreateLinksEvent(event: { open: boolean; data: Node[] }) {
     if (event.open) {
       // Make sure that the source is always the smaller ID
       const sortedData = event.data.sort((a, b) => Number(a.id) - Number(b.id));
-      this.editLinksData = { ...sortedData, dataId: this.dataId };
+      this.editLinksData = Object.assign(sortedData, { dataId: this.dataId });
       this.modalsComponent.openModal(this.modalsComponent.createLinkModal);
     }
   }
@@ -520,7 +520,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     if (event) {
       this.modalsComponent.openModal(this.modalsComponent.editNodeModal);
       const data = await this.dexieService.getGraphData(this.dataId);
-      this.editNodeData = data.nodes.find(node => node.id === this.selectedNodeId);
+      this.editNodeData = data.nodes.find(node => node.id === this.selectedNodeId) || null;
     }
   }
 
@@ -635,7 +635,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   }
 
   openModal(modal: string) {
-    const modalTemplate = this.modalsComponent[modal] as TemplateRef<any>;
+    const modalTemplate = this.modalsComponent[modal] as TemplateRef<unknown>;
     if (modalTemplate) {
       this.modalsComponent.openModal(modalTemplate);
     } else {

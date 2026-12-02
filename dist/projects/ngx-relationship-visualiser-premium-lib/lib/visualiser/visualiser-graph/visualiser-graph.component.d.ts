@@ -3,7 +3,7 @@ import { VisualiserGraphService } from '../services/visualiser-graph.service';
 import { DagreNodesOnlyLayout } from '../services/dagre-layout.service';
 import { ContextMenuService } from '@kreash/ngx-contextmenu';
 import { ContextMenusComponent } from '../context-menus/context-menus.component';
-import { Data } from '../../models/data.interface';
+import { Data, EditLinksData, Link, Node } from '../../models/data.interface';
 import { ModalsComponent } from '../modals/modals.component';
 import { DexieService } from '../../db/graphDatabase';
 import * as i0 from "@angular/core";
@@ -14,7 +14,7 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     private dexieService;
     graphElement: ElementRef;
     contextMenu: ContextMenusComponent;
-    saveGraphDataEvent: EventEmitter<any>;
+    saveGraphDataEvent: EventEmitter<Data>;
     selectedNodesArray: any;
     selectedNodeId: any;
     selectedLinkArray: any;
@@ -25,8 +25,8 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     dataId: string;
     showConfirmation: boolean;
     buttonBarRightPosition: string;
-    editLinksData: any;
-    editNodeData: any;
+    editLinksData: EditLinksData | null;
+    editNodeData: Node | null;
     readOnly: boolean;
     zoom: boolean;
     controls: boolean;
@@ -36,7 +36,7 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     set data(data: Data);
     ngOnInit(): void;
     toggleSearch(): void;
-    onResize(event: any): void;
+    onResize(): void;
     updateWidth(): void;
     visualiserContextMenus(event: any): Promise<void>;
     findCreateNodesEvent(action: string): void;
@@ -55,11 +55,11 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     onEditLinkLabel(): Promise<void>;
     handleEditLinksEvent(event: {
         open: boolean;
-        data: any;
+        data: Link;
     }): void;
     handleCreateLinksEvent(event: {
         open: boolean;
-        data: any;
+        data: Node[];
     }): void;
     handleEditNodesEvent(event: any): Promise<void>;
     resetGraph(): Promise<void>;

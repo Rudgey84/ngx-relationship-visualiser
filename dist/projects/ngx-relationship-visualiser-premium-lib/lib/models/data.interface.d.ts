@@ -14,6 +14,9 @@ export interface Link {
     linkId: string;
     relationships: Relationship[];
 }
+export interface EditLinkData extends Link {
+    dataId: string;
+}
 export interface Node {
     id: string;
     label: string[];
@@ -23,6 +26,9 @@ export interface Node {
     fy: number | null;
     additionalIcon: string;
 }
+export type EditLinksData = EditLinkData | (Node[] & {
+    dataId: string;
+});
 export interface Data {
     dataId: string;
     nodes: Node[];

@@ -2,6 +2,15 @@ import { Injectable } from '@angular/core';
 import * as d3 from 'd3';
 import { Subject, ReplaySubject } from 'rxjs';
 import { DexieService } from '../../db/graphDatabase';
+import { Node } from '../../models/data.interface';
+
+interface SelectableNode extends Node {
+  x?: number;
+  y?: number;
+  selected?: boolean;
+  previouslySelected?: boolean;
+  newItem?: boolean;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +18,7 @@ import { DexieService } from '../../db/graphDatabase';
 export class VisualiserGraphService {
   constructor(private dexieService: DexieService) { }
   public links = [];
-  public nodes = [];
+  public nodes: SelectableNode[] = [];
   public gBrush = null;
   public brushMode = false;
   public brushing = false;
@@ -19,7 +28,7 @@ export class VisualiserGraphService {
   public zoomToFit = false;
   public resetSearch;
   /** RxJS subject to listen for updates of the selection */
-  public selectedNodesArray = new Subject<any[]>();
+  public selectedNodesArray = new Subject<SelectableNode[]>();
   public dblClickNodePayload = new Subject();
   public dblClickLinkPayload = new Subject();
   public selectedLinkArray = new Subject();
@@ -35,15 +44,15 @@ export class VisualiserGraphService {
   private ticked(link, node, edgepaths) {
     link.each(function (d, i, n) {
       // Total difference in x and y from source to target
-      let diffX = d.target.x - d.source.x;
-      let diffY = d.target.y - d.source.y;
+      const diffX = d.target.x - d.source.x;
+      const diffY = d.target.y - d.source.y;
 
       // Length of path from center of source node to center of target node
-      let pathLength = Math.sqrt(diffX * diffX + diffY * diffY);
+      const pathLength = Math.sqrt(diffX * diffX + diffY * diffY);
 
       // x and y distances from center to outside edge of target node
-      let offsetX = (diffX * 40) / pathLength;
-      let offsetY = (diffY * 40) / pathLength;
+      const offsetX = (diffX * 40) / pathLength;
+      const offsetY = (diffY * 40) / pathLength;
 
       d3.select(n[i])
         .attr('x1', d.source.x + offsetX)
@@ -148,7 +157,7 @@ export class VisualiserGraphService {
 
   private removeNewItem(nodes) {
     for (const node of nodes) {
-      if (node.hasOwnProperty('newItem')) {
+      if (Object.prototype.hasOwnProperty.call(node, 'newItem')) {
         delete node.newItem;
       }
     }
@@ -218,8 +227,8 @@ export class VisualiserGraphService {
     this.links = links || [];
 
     // Disable the reset btn
-    let resetBtn = document.getElementById('reset_graph');
-    let saveBtn = document.getElementById('save_graph');
+    const resetBtn = document.getElementById('reset_graph');
+    const saveBtn = document.getElementById('save_graph');
     if (resetBtn) {
       resetBtn.setAttribute('disabled', 'true');
       saveBtn.setAttribute('disabled', 'true');
@@ -513,7 +522,7 @@ export class VisualiserGraphService {
           // get data from node
           const localselectedNodesArray = _d3.selectAll('.selected').data();
           const filterId = localselectedNodesArray.filter((x) => x);
-          self.selectedNodesArray.next(filterId);
+          this.selectedNodesArray.next(filterId);
         }
 
         // Update styles of node elements
@@ -620,7 +629,7 @@ export class VisualiserGraphService {
 
         // Zoom to the matching node
         const zoomTransform = d3.zoomTransform(svg.node());
-        const { x, y, k } = zoomTransform;
+        const { k } = zoomTransform;
         const { fx, fy } = matchingNode;
         const newZoomTransform = d3.zoomIdentity
           .translate(-fx * k + parentWidth / 2, -fy * k + parentHeight / 2)
@@ -775,15 +784,15 @@ export class VisualiserGraphService {
     });
 
     // Brush Start
-    let gBrushHolder = svg.append('g');
+    const gBrushHolder = svg.append('g');
 
-    let brush = d3
+    const brush = d3
       .brush()
       .on('start', () => {
         this.brushing = true;
 
         nodeEnter.each((d) => {
-          d.previouslySelected = this.shiftKey && d.selected;
+          d.previouslySelected = Boolean(this.shiftKey && d.selected);
         });
 
         _d3
@@ -804,18 +813,12 @@ export class VisualiserGraphService {
 
         nodeEnter
           .classed('selected', (d) => {
-            return (d.selected =
-              d.previouslySelected ^
-              (<any>(
-                (d3.event.selection[0][0] <=
-                  d.x * currentZoom.k + currentZoom.x &&
-                  d.x * currentZoom.k + currentZoom.x <
-                  d3.event.selection[1][0] &&
-                  d3.event.selection[0][1] <=
-                  d.y * currentZoom.k + currentZoom.y &&
-                  d.y * currentZoom.k + currentZoom.y <
-                  d3.event.selection[1][1])
-              )));
+            const isInSelection =
+              d3.event.selection[0][0] <= d.x * currentZoom.k + currentZoom.x &&
+              d.x * currentZoom.k + currentZoom.x < d3.event.selection[1][0] &&
+              d3.event.selection[0][1] <= d.y * currentZoom.k + currentZoom.y &&
+              d.y * currentZoom.k + currentZoom.y < d3.event.selection[1][1];
+            return (d.selected = Boolean(d.previouslySelected) !== isInSelection);
           })
           .select('.nodeText')
           .classed('selected', (d) => d.selected)
@@ -868,14 +871,14 @@ export class VisualiserGraphService {
             .selectAll('.selected')
             .data();
           const filterId = localselectedNodesArray.filter((x) => x);
-          self.selectedNodesArray.next(filterId);
+          this.selectedNodesArray.next(filterId);
           return filterId;
         } else {
-          self.selectedNodesArray.next([]);
+          this.selectedNodesArray.next([]);
         }
       });
 
-    let keyup = () => {
+    const keyup = () => {
       this.shiftKey = false;
       this.brushMode = false;
       if (this.gBrush && !this.brushing) {
@@ -886,7 +889,7 @@ export class VisualiserGraphService {
       }
     };
 
-    let keydown = () => {
+    const keydown = () => {
       // Allows us to turn off default listeners for keyModifiers(shift)
       brush.filter(() => d3.event.shiftKey);
       brush.keyModifiers(false);
@@ -1002,9 +1005,9 @@ export class VisualiserGraphService {
         return d.dy;
       });
 
-    svg.selectAll('.edgelabel').on('dblclick', function () {
-      const dblClick = d3.select(this).data();
-      self.dblClickLinkPayload.next(dblClick);
+    svg.selectAll('.edgelabel').on('dblclick', () => {
+      const dblClick = d3.select(_d3.event.currentTarget).data();
+      this.dblClickLinkPayload.next(dblClick);
     });
 
     edgelabelsEnter
@@ -1030,7 +1033,7 @@ export class VisualiserGraphService {
       .attr('class', 'fa')
       .text(' \uf0c1');
     // on normal label link click - highlight labels
-    svg.selectAll('.edgelabel').on('click', function (d) {
+    svg.selectAll('.edgelabel').on('click', () => {
       _d3.event.stopPropagation();
       nodeEnter.each(function (d) {
         d.selected = false;
@@ -1049,13 +1052,13 @@ export class VisualiserGraphService {
         .selectAll('.edgelabel')
         .style('font-weight', 400)
         .style('fill', '#212529');
-      _d3.select(this).style('fill', 'blue').style('font-weight', 700);
-      self.selectedNodesArray.next([]);
+      _d3.select(_d3.event.currentTarget).style('fill', 'blue').style('font-weight', 700);
+      this.selectedNodesArray.next([]);
     });
 
     // on right label link click - hightlight labels and package data for context menu
-    svg.selectAll('.edgelabel').on('contextmenu', function (d) {
-      self.selectedNodesArray.next([]);
+    svg.selectAll('.edgelabel').on('contextmenu', () => {
+      this.selectedNodesArray.next([]);
       _d3
         .selectAll('.nodeText')
         .style('fill', '#212529')
@@ -1064,9 +1067,9 @@ export class VisualiserGraphService {
         .selectAll('.edgelabel')
         .style('font-weight', 400)
         .style('fill', '#212529');
-      _d3.select(this).style('fill', 'blue').style('font-weight', 700);
-      const localSelectedLinkArray = d3.select(this).data();
-      self.selectedLinkArray.next(localSelectedLinkArray);
+      _d3.select(_d3.event.currentTarget).style('fill', 'blue').style('font-weight', 700);
+      const localSelectedLinkArray = d3.select(_d3.event.currentTarget).data();
+      this.selectedLinkArray.next(localSelectedLinkArray);
     });
 
     const node = zoomContainer.selectAll().data(this.nodes, function (d) {
@@ -1106,7 +1109,7 @@ export class VisualiserGraphService {
                 .style('fill', '#212529');
             }
 
-            _d3.select(this).classed('selected', function (p) {
+            _d3.select(this).classed('selected', function () {
               d.previouslySelected = d.selected;
               return (d.selected = true);
             });
@@ -1120,7 +1123,7 @@ export class VisualiserGraphService {
                 d.fy = d.y;
               });
           })
-          .on('drag', function dragged(d) {
+          .on('drag', function dragged() {
             nodeEnter
               .filter(function (d) {
                 return d.selected;
@@ -1130,14 +1133,14 @@ export class VisualiserGraphService {
                 d.fy += _d3.event.dy;
               });
           })
-          .on('end', function dragended(d) {
+          .on('end', (d) => {
             if (!_d3.event.active) {
               simulation.alphaTarget(0.3).restart();
             }
             d.fx = d.x;
             d.fy = d.y;
             // Subscribes to updated graph positions for save
-            self.saveGraphData.next(data);
+            this.saveGraphData.next(data);
           })
       )
       .attr('class', 'node-wrapper')
@@ -1145,16 +1148,13 @@ export class VisualiserGraphService {
         return d.id;
       });
 
-    // no collision - already using this in statement
-    const self = this;
-
-    svg.selectAll('.node-wrapper').on('dblclick', function () {
-      const dblClick = d3.select(this).data();
-      self.dblClickNodePayload.next(dblClick);
+    svg.selectAll('.node-wrapper').on('dblclick', () => {
+      const dblClick = d3.select(_d3.event.currentTarget).data();
+      this.dblClickNodePayload.next(dblClick);
     });
 
     // node click and ctrl + click
-    svg.selectAll('.node-wrapper').on('click', function (d) {
+    svg.selectAll('.node-wrapper').on('click', (d) => {
       // so we don't activate the canvas .click event
       _d3.event.stopPropagation();
 
@@ -1168,7 +1168,7 @@ export class VisualiserGraphService {
       // If ctrl key is held on click
       if (_d3.event.ctrlKey) {
         // toggle the class on and off when ctrl click is active
-        const clickedNode = d3.select(this);
+        const clickedNode = d3.select(_d3.event.currentTarget);
         const isSelected = clickedNode.classed('selected');
         clickedNode.classed('selected', !isSelected);
         d.selected = !isSelected;
@@ -1215,13 +1215,13 @@ export class VisualiserGraphService {
           // get data from node
           const localselectedNodesArray = _d3.selectAll('.selected').data();
           const filterId = localselectedNodesArray.filter((x) => x);
-          self.selectedNodesArray.next(filterId);
+          this.selectedNodesArray.next(filterId);
           return filterId;
         }
         return null;
       } else {
         svg.selectAll('.node-wrapper').classed('selected', false);
-        d3.select(this).classed('selected', true);
+        d3.select(_d3.event.currentTarget).classed('selected', true);
         nodeEnter.each(function (d) {
           d.selected = false;
           d.previouslySelected = false;
@@ -1241,17 +1241,17 @@ export class VisualiserGraphService {
         .style('font-weight', 400);
       // Add style on single left click
       _d3
-        .select(this)
+        .select(_d3.event.currentTarget)
         .select('.nodeText')
         .style('fill', 'blue')
         .style('font-weight', 700);
-      self.selectedNodesArray.next([]);
+      this.selectedNodesArray.next([]);
 
       return null;
     });
 
     // Right click on a node highlights for context menu
-    svg.selectAll('.node-wrapper').on('contextmenu', function (d) {
+    svg.selectAll('.node-wrapper').on('contextmenu', () => {
       // counts number of selected classes to not exceed 2
       const selectedSize = svg
         .selectAll('.selected')
@@ -1261,7 +1261,7 @@ export class VisualiserGraphService {
       if (selectedSize !== 2) {
         // We don't want to remove style if they are obtaining the context menu for just two nodes (create link option)
         svg.selectAll('.selected').classed('selected', false);
-        self.selectedNodesArray.next([]);
+        this.selectedNodesArray.next([]);
         _d3
           .selectAll('.edgelabel')
           .style('fill', '#212529')
@@ -1272,7 +1272,7 @@ export class VisualiserGraphService {
           .style('font-weight', 400);
         // Add style on single right click
         _d3
-          .select(this)
+          .select(_d3.event.currentTarget)
           .select('.nodeText')
           .style('fill', 'blue')
           .style('font-weight', 700);
@@ -1296,7 +1296,7 @@ export class VisualiserGraphService {
         .selectAll('.edgelabel')
         .style('fill', '#212529')
         .style('font-weight', 400);
-      self.selectedNodesArray.next([]);
+      this.selectedNodesArray.next([]);
       if (selectAllNodes) {
         selectAllNodes.innerHTML = '<i class="bi bi-grid-fill"></i>';
         selectAllNodes.style.opacity = '1';
@@ -1507,7 +1507,7 @@ export class VisualiserGraphService {
     });
 
     simulation.force('link').links(this.links);
-    self.saveGraphData.next(data);
+    this.saveGraphData.next(data);
   }
 
   public resetGraph(initialData, element, zoom, zoomToFit) {
