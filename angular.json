@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "allowedCommonJsDependencies": ["@dagrejs/dagre,"],
+            "allowedCommonJsDependencies": ["@dagrejs/dagre", "sweetalert2"],
             "outputPath": "dist/ngx-relationship-visualiser",
             "baseHref": "./",
             "index": "src/index.html",

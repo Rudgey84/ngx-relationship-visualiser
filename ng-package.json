@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "dist/lib",
   "lib": {
     "entryFile": "public_api.ts"
   },
@@ -8,14 +9,11 @@
     "@kreash/ngx-contextmenu",
     "@ng-select/ng-select",
     "bootstrap",
-    "classlist.js",
-    "core-js",
     "d3",
     "dexie",
     "jquery",
     "ngx-bootstrap",
     "popper.js",
-    "rxjs-compat",
     "sweetalert2"
   ]
 }
