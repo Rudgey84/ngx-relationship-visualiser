@@ -54,7 +54,8 @@ The toolbar can be dragged to any part of the canvas for convenience.
 
 | ngx-relationship-visualiser | Angular |
 |-----------------------------|---------|
-| 2.x                         | 17.x    |
+| 2.1                         | 18.x    |
+| 2.0.x                       | 17.x    |
 | 1.x                         | 17.x    |
 
 ## Installation
