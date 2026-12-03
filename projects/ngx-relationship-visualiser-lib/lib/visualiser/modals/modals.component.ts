@@ -2,9 +2,20 @@ import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, OnChang
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
-import { EditLinkData, EditLinksData, Link, Node } from '../../models/data.interface';
+import { EditLinkData, EditLinksData, Node } from '../../models/data.interface';
 import fontAwesomeIcons from '../../models/font-awesome-icons';
 import { DexieService } from '../../db/graphDatabase';
+
+export interface EditLinkFormData {
+  lineStyle: string;
+  sourceArrow: boolean;
+  targetArrow: boolean;
+  label: Array<{
+    labelIndex?: number;
+    label: string | string[];
+    linkIcon: boolean;
+  }>;
+}
 
 @Component({
   selector: 'app-modals',
@@ -12,31 +23,31 @@ import { DexieService } from '../../db/graphDatabase';
   styleUrls: ['./modals.component.scss']
 })
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
-  @Input() editNodeData: Node;
+  @Input() editNodeData: Node | null = null;
   @Input() editLinksData: EditLinksData | null = null;
   @Output() closeModalEvent = new EventEmitter<string>();
-  @Output() createEditLinkEvent = new EventEmitter<{ payload: Link, source: string }>();
+  @Output() createEditLinkEvent = new EventEmitter<{ payload: EditLinkFormData, source: string }>();
   @Output() createEditNodeEvent = new EventEmitter<{ payload: Node, source: string }>();
   @Output() deleteLinkEvent = new EventEmitter<string>();
   @Output() deleteNodeEvent = new EventEmitter<boolean>();
-  @ViewChild('editNodeModal') editNodeModal: TemplateRef<unknown>;
-  @ViewChild('createNodeModal') createNodeModal: TemplateRef<unknown>;
-  @ViewChild('createLinkModal') createLinkModal: TemplateRef<unknown>;
-  @ViewChild('editLinksModal') editLinksModal: TemplateRef<unknown>;
+  @ViewChild('editNodeModal') editNodeModal!: TemplateRef<unknown>;
+  @ViewChild('createNodeModal') createNodeModal!: TemplateRef<unknown>;
+  @ViewChild('createLinkModal') createLinkModal!: TemplateRef<unknown>;
+  @ViewChild('editLinksModal') editLinksModal!: TemplateRef<unknown>;
 
   public modalRef?: BsModalRef;
   readonly defaultModalConfig = { class: 'modal-xl' };
   public fontAwesomeIcons = fontAwesomeIcons;
   public sourceLabels: string[] = [];
   public targetLabels: string[] = [];
-  public sourceImageUrl: string;
-  public targetImageUrl: string;
-  public sourceIcon: string;
-  public targetIcon: string;
+  public sourceImageUrl = '';
+  public targetImageUrl = '';
+  public sourceIcon = '';
+  public targetIcon = '';
 
   // virtual scroll
   loading = false;
-  iconsBuffer = [];
+  iconsBuffer: typeof fontAwesomeIcons = [];
   numberOfItemsFromEndBeforeFetchingMore = 10;
   bufferSize = 50;
 
@@ -56,10 +67,13 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
   }
 
-  public openModal(template: TemplateRef<unknown>) {
+  public openModal(template: TemplateRef<unknown>, editLinksData?: EditLinksData | null) {
     if (!template) {
       console.error('Template is required to open a modal.');
       return null;
+    }
+    if (editLinksData !== undefined) {
+      this.editLinksData = editLinksData;
     }
     if (
       template === this.editLinksModal &&
@@ -71,8 +85,9 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
       this.populateEditLinkForm(this.editLinksData);
     }
 
-    if (template === this.createLinkModal && this.editLinksData) {
+    if (template === this.createLinkModal) {
       this.resetLinksForm();
+      void this.findEditLabelsAndImagesfromIDs();
     }
 
     if (template === this.createNodeModal) {
@@ -131,15 +146,13 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     this.targetIcon = '';
   }
 
-  public closeModal(modalRef: string): void {
-    if (this[modalRef]) {
-      this[modalRef].hide();
-    }
+  public closeModal(_modalRef: 'modalRef'): void {
+    this[_modalRef]?.hide();
   }
 
   public createEditLink(source: 'editLinkModal' | 'createLinkModal'): void {
     if (this.createLinkForm.valid) {
-      const createLinkData: Link = this.createLinkForm.value as Link;
+      const createLinkData = this.createLinkForm.value as EditLinkFormData;
       this.createEditLinkEvent.emit({ payload: createLinkData, source });
       this.resetLinksForm();
       this.closeModal('modalRef');
@@ -184,7 +197,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   }
 
   public clearImageUrl(): void {
-    this.createNodeForm.get('imageUrl').setValue('');
+    this.createNodeForm.get('imageUrl')?.setValue('');
   }
 
 
@@ -196,7 +209,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     this.fetchMore();
   }
 
-  onScroll({ end }) {
+  onScroll({ end }: { end: number }): void {
     if (this.loading || this.fontAwesomeIcons.length <= this.iconsBuffer.length) {
       return;
     }

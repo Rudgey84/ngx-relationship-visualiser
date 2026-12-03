@@ -22,14 +22,12 @@ export declare class ContextMenusComponent {
         open: boolean;
         data: Link;
     }>;
-    currentMatchingLink: Link | null;
-    private currentItem;
     editNode(): void;
     findNodes(): void;
     createNode(): void;
-    createLink(): void;
+    createLink(item: ContextMenuGraphData): void;
     editLinkLabel(): void;
-    editLinks(): void;
+    editLinks(item: ContextMenuGraphData): void;
     linksExist: (item: ContextMenuGraphData) => boolean;
     linksDoNotExist: (item: ContextMenuGraphData) => boolean;
     private checkLinkBetweenSelectedNodes;

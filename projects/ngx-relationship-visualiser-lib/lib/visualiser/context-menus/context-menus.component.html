@@ -14,10 +14,10 @@
 </context-menu>
 
 <context-menu #createEditLinkContextMenu>
-  <ng-template [visible]="linksDoNotExist" contextMenuItem let-item (execute)="createLink()">
+  <ng-template [visible]="linksDoNotExist" contextMenuItem let-item (execute)="createLink($event.item)">
     Create Link...
   </ng-template>
-  <ng-template [visible]="linksExist" (execute)="editLinks()" contextMenuItem let-item>
+  <ng-template [visible]="linksExist" (execute)="editLinks($event.item)" contextMenuItem let-item>
     Edit Links...
   </ng-template>
 </context-menu>

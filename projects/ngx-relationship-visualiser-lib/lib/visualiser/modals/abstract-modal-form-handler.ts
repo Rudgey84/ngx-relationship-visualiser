@@ -119,8 +119,8 @@ export abstract class AbstractModalFormHandler {
   }
 
   private iconOrImageValidator(control: AbstractControl): { [key: string]: boolean } | null {
-    const imageUrl = control.get('imageUrl').value;
-    const icon = control.get('icon').value;
+    const imageUrl = control.get('imageUrl')?.value;
+    const icon = control.get('icon')?.value;
     if ((imageUrl && icon) || (!imageUrl && !icon)) {
       return { 'iconOrImage': true };
     }

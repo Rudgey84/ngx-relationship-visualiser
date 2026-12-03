@@ -21,7 +21,11 @@ export class DexieService extends Dexie {
   }
 
   async getGraphData(dataId: string): Promise<Data> {
-    return await this.graphData.get(dataId);
+    const data = await this.graphData.get(dataId);
+    if (!data) {
+      throw new Error(`Graph data "${dataId}" was not found.`);
+    }
+    return data;
   }
 
   async deleteGraphData(dataId: string): Promise<void> {

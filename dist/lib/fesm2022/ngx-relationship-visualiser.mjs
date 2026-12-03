@@ -26,8 +26,6 @@ class ContextMenusComponent {
     createLinkContextMenuEvent = new EventEmitter();
     editLinkLabelContextMenuEvent = new EventEmitter();
     editLinksContextMenuEvent = new EventEmitter();
-    currentMatchingLink = null;
-    currentItem = null;
     editNode() {
         this.editNodeContextMenuEvent.emit(true);
     }
@@ -37,25 +35,26 @@ class ContextMenusComponent {
     createNode() {
         this.findCreateNodesContextMenuEvent.emit('createNode');
     }
-    createLink() {
-        if (!this.currentItem) {
-            console.error('Selected graph data is required to create a link.');
+    createLink(item) {
+        if (!item || item.selectedNodes.length !== 2) {
+            console.error('Exactly two selected nodes are required to create a link.');
             return;
         }
         const payload = {
             open: true,
-            data: this.currentItem.selectedNodes
+            data: item.selectedNodes
         };
         this.createLinkContextMenuEvent.emit(payload);
     }
     editLinkLabel() {
         this.editLinkLabelContextMenuEvent.emit(true);
     }
-    editLinks() {
-        if (this.currentMatchingLink) {
+    editLinks(item) {
+        const matchingLink = this.checkLinkBetweenSelectedNodes(item);
+        if (matchingLink) {
             this.editLinksContextMenuEvent.emit({
                 open: true,
-                data: this.currentMatchingLink
+                data: matchingLink
             });
         }
         else {
@@ -63,19 +62,10 @@ class ContextMenusComponent {
         }
     }
     linksExist = (item) => {
-        this.currentItem = item;
         const matchingLink = this.checkLinkBetweenSelectedNodes(item);
-        if (matchingLink) {
-            this.currentMatchingLink = matchingLink;
-            return true;
-        }
-        else {
-            this.currentMatchingLink = null;
-            return false;
-        }
+        return matchingLink !== null;
     };
     linksDoNotExist = (item) => {
-        this.currentItem = item;
         const matchingLink = this.checkLinkBetweenSelectedNodes(item);
         if (!matchingLink) {
             return true;
@@ -85,8 +75,7 @@ class ContextMenusComponent {
         }
     };
     checkLinkBetweenSelectedNodes(payload) {
-        if (!payload || !payload.selectedNodes) {
-            console.warn("Payload or selectedNodes is undefined.");
+        if (!payload || payload.selectedNodes.length !== 2) {
             return null;
         }
         const selectedNodes = payload.selectedNodes;
@@ -104,11 +93,11 @@ class ContextMenusComponent {
         }
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "17.3.12", ngImport: i0, type: ContextMenusComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "17.3.12", type: ContextMenusComponent, selector: "app-context-menus", outputs: { editNodeContextMenuEvent: "editNodeContextMenuEvent", findCreateNodesContextMenuEvent: "findCreateNodesContextMenuEvent", createLinkContextMenuEvent: "createLinkContextMenuEvent", editLinkLabelContextMenuEvent: "editLinkLabelContextMenuEvent", editLinksContextMenuEvent: "editLinksContextMenuEvent" }, viewQueries: [{ propertyName: "editNodeContextMenu", first: true, predicate: ["editNodeContextMenu"], descendants: true }, { propertyName: "findCreateNodesContextMenu", first: true, predicate: ["findCreateNodesContextMenu"], descendants: true }, { propertyName: "createEditLinkContextMenu", first: true, predicate: ["createEditLinkContextMenu"], descendants: true }, { propertyName: "editLinkLabelContextMenu", first: true, predicate: ["editLinkLabelContextMenu"], descendants: true }], ngImport: i0, template: "<context-menu #editNodeContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editNode()\">\n    Edit Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #findCreateNodesContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"findNodes()\">\n    Search Nodes...\n  </ng-template>\n  <ng-template contextMenuItem let-item (execute)=\"createNode()\">\n    Create Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #createEditLinkContextMenu>\n  <ng-template [visible]=\"linksDoNotExist\" contextMenuItem let-item (execute)=\"createLink()\">\n    Create Link...\n  </ng-template>\n  <ng-template [visible]=\"linksExist\" (execute)=\"editLinks()\" contextMenuItem let-item>\n    Edit Links...\n  </ng-template>\n</context-menu>\n\n<context-menu #editLinkLabelContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editLinkLabel()\">\n    Edit Link label...\n  </ng-template>\n</context-menu>", dependencies: [{ kind: "component", type: i2.ContextMenuComponent, selector: "context-menu", inputs: ["menuClass", "autoFocus", "useBootstrap4", "disabled"], outputs: ["close", "open"] }, { kind: "directive", type: i2.ContextMenuItemDirective, selector: "[contextMenuItem]", inputs: ["subMenu", "divider", "enabled", "passive", "visible"], outputs: ["execute"] }] });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "17.3.12", type: ContextMenusComponent, selector: "app-context-menus", outputs: { editNodeContextMenuEvent: "editNodeContextMenuEvent", findCreateNodesContextMenuEvent: "findCreateNodesContextMenuEvent", createLinkContextMenuEvent: "createLinkContextMenuEvent", editLinkLabelContextMenuEvent: "editLinkLabelContextMenuEvent", editLinksContextMenuEvent: "editLinksContextMenuEvent" }, viewQueries: [{ propertyName: "editNodeContextMenu", first: true, predicate: ["editNodeContextMenu"], descendants: true }, { propertyName: "findCreateNodesContextMenu", first: true, predicate: ["findCreateNodesContextMenu"], descendants: true }, { propertyName: "createEditLinkContextMenu", first: true, predicate: ["createEditLinkContextMenu"], descendants: true }, { propertyName: "editLinkLabelContextMenu", first: true, predicate: ["editLinkLabelContextMenu"], descendants: true }], ngImport: i0, template: "<context-menu #editNodeContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editNode()\">\n    Edit Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #findCreateNodesContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"findNodes()\">\n    Search Nodes...\n  </ng-template>\n  <ng-template contextMenuItem let-item (execute)=\"createNode()\">\n    Create Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #createEditLinkContextMenu>\n  <ng-template [visible]=\"linksDoNotExist\" contextMenuItem let-item (execute)=\"createLink($event.item)\">\n    Create Link...\n  </ng-template>\n  <ng-template [visible]=\"linksExist\" (execute)=\"editLinks($event.item)\" contextMenuItem let-item>\n    Edit Links...\n  </ng-template>\n</context-menu>\n\n<context-menu #editLinkLabelContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editLinkLabel()\">\n    Edit Link label...\n  </ng-template>\n</context-menu>", dependencies: [{ kind: "component", type: i2.ContextMenuComponent, selector: "context-menu", inputs: ["menuClass", "autoFocus", "useBootstrap4", "disabled"], outputs: ["close", "open"] }, { kind: "directive", type: i2.ContextMenuItemDirective, selector: "[contextMenuItem]", inputs: ["subMenu", "divider", "enabled", "passive", "visible"], outputs: ["execute"] }] });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "17.3.12", ngImport: i0, type: ContextMenusComponent, decorators: [{
             type: Component,
-            args: [{ selector: 'app-context-menus', template: "<context-menu #editNodeContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editNode()\">\n    Edit Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #findCreateNodesContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"findNodes()\">\n    Search Nodes...\n  </ng-template>\n  <ng-template contextMenuItem let-item (execute)=\"createNode()\">\n    Create Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #createEditLinkContextMenu>\n  <ng-template [visible]=\"linksDoNotExist\" contextMenuItem let-item (execute)=\"createLink()\">\n    Create Link...\n  </ng-template>\n  <ng-template [visible]=\"linksExist\" (execute)=\"editLinks()\" contextMenuItem let-item>\n    Edit Links...\n  </ng-template>\n</context-menu>\n\n<context-menu #editLinkLabelContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editLinkLabel()\">\n    Edit Link label...\n  </ng-template>\n</context-menu>" }]
+            args: [{ selector: 'app-context-menus', template: "<context-menu #editNodeContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editNode()\">\n    Edit Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #findCreateNodesContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"findNodes()\">\n    Search Nodes...\n  </ng-template>\n  <ng-template contextMenuItem let-item (execute)=\"createNode()\">\n    Create Node...\n  </ng-template>\n</context-menu>\n\n<context-menu #createEditLinkContextMenu>\n  <ng-template [visible]=\"linksDoNotExist\" contextMenuItem let-item (execute)=\"createLink($event.item)\">\n    Create Link...\n  </ng-template>\n  <ng-template [visible]=\"linksExist\" (execute)=\"editLinks($event.item)\" contextMenuItem let-item>\n    Edit Links...\n  </ng-template>\n</context-menu>\n\n<context-menu #editLinkLabelContextMenu>\n  <ng-template contextMenuItem let-item (execute)=\"editLinkLabel()\">\n    Edit Link label...\n  </ng-template>\n</context-menu>" }]
         }], propDecorators: { editNodeContextMenu: [{
                 type: ViewChild,
                 args: ['editNodeContextMenu']
@@ -444,8 +433,8 @@ class AbstractModalFormHandler {
         this.createNodeForm.setControl('label', this.fb.array(data.label.map(label => this.fb.group({ label: [label, Validators.required] }))));
     }
     iconOrImageValidator(control) {
-        const imageUrl = control.get('imageUrl').value;
-        const icon = control.get('icon').value;
+        const imageUrl = control.get('imageUrl')?.value;
+        const icon = control.get('icon')?.value;
         if ((imageUrl && icon) || (!imageUrl && !icon)) {
             return { 'iconOrImage': true };
         }
@@ -474,7 +463,11 @@ class DexieService extends Dexie {
         await this.graphData.put(data);
     }
     async getGraphData(dataId) {
-        return await this.graphData.get(dataId);
+        const data = await this.graphData.get(dataId);
+        if (!data) {
+            throw new Error(`Graph data "${dataId}" was not found.`);
+        }
+        return data;
     }
     async deleteGraphData(dataId) {
         await this.graphData.delete(dataId);
@@ -492,7 +485,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "17.3.12", ngImpo
 class ModalsComponent extends AbstractModalFormHandler {
     modalService;
     dexieService;
-    editNodeData;
+    editNodeData = null;
     editLinksData = null;
     closeModalEvent = new EventEmitter();
     createEditLinkEvent = new EventEmitter();
@@ -508,10 +501,10 @@ class ModalsComponent extends AbstractModalFormHandler {
     fontAwesomeIcons = fontAwesomeIcons;
     sourceLabels = [];
     targetLabels = [];
-    sourceImageUrl;
-    targetImageUrl;
-    sourceIcon;
-    targetIcon;
+    sourceImageUrl = '';
+    targetImageUrl = '';
+    sourceIcon = '';
+    targetIcon = '';
     // virtual scroll
     loading = false;
     iconsBuffer = [];
@@ -533,10 +526,13 @@ class ModalsComponent extends AbstractModalFormHandler {
             this.populateEditNodeForm(this.editNodeData);
         }
     }
-    openModal(template) {
+    openModal(template, editLinksData) {
         if (!template) {
             console.error('Template is required to open a modal.');
             return null;
+        }
+        if (editLinksData !== undefined) {
+            this.editLinksData = editLinksData;
         }
         if (template === this.editLinksModal &&
             this.editLinksData &&
@@ -545,8 +541,9 @@ class ModalsComponent extends AbstractModalFormHandler {
             this.findEditLabelsAndImagesfromIDs();
             this.populateEditLinkForm(this.editLinksData);
         }
-        if (template === this.createLinkModal && this.editLinksData) {
+        if (template === this.createLinkModal) {
             this.resetLinksForm();
+            void this.findEditLabelsAndImagesfromIDs();
         }
         if (template === this.createNodeModal) {
             this.resetNodeForm();
@@ -598,10 +595,8 @@ class ModalsComponent extends AbstractModalFormHandler {
         this.sourceIcon = '';
         this.targetIcon = '';
     }
-    closeModal(modalRef) {
-        if (this[modalRef]) {
-            this[modalRef].hide();
-        }
+    closeModal(_modalRef) {
+        this[_modalRef]?.hide();
     }
     createEditLink(source) {
         if (this.createLinkForm.valid) {
@@ -645,7 +640,7 @@ class ModalsComponent extends AbstractModalFormHandler {
         this.closeModal('modalRef');
     }
     clearImageUrl() {
-        this.createNodeForm.get('imageUrl').setValue('');
+        this.createNodeForm.get('imageUrl')?.setValue('');
     }
     trackByFn(item) {
         return item.id;
@@ -670,11 +665,11 @@ class ModalsComponent extends AbstractModalFormHandler {
         this.iconsBuffer = this.iconsBuffer.concat(more);
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "17.3.12", ngImport: i0, type: ModalsComponent, deps: [{ token: i1.BsModalService }, { token: i2$1.FormBuilder }, { token: DexieService }], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "17.3.12", type: ModalsComponent, selector: "app-modals", inputs: { editNodeData: "editNodeData", editLinksData: "editLinksData" }, outputs: { closeModalEvent: "closeModalEvent", createEditLinkEvent: "createEditLinkEvent", createEditNodeEvent: "createEditNodeEvent", deleteLinkEvent: "deleteLinkEvent", deleteNodeEvent: "deleteNodeEvent" }, viewQueries: [{ propertyName: "editNodeModal", first: true, predicate: ["editNodeModal"], descendants: true }, { propertyName: "createNodeModal", first: true, predicate: ["createNodeModal"], descendants: true }, { propertyName: "createLinkModal", first: true, predicate: ["createLinkModal"], descendants: true }, { propertyName: "editLinksModal", first: true, predicate: ["editLinksModal"], descendants: true }], usesInheritance: true, usesOnChanges: true, ngImport: i0, template: "<!--EDIT NODE MODAL-->\n<ng-template #editNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('editNodeModal')\" [disabled]=\"!createNodeForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteNode()\">Delete Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--CREATE NODE MODAL-->\n<ng-template #createNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('createNodeModal')\" [disabled]=\"!createNodeForm.valid\">Create Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--EDIT LINKS MODAL-->\n<ng-template #editLinksModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Links</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle').value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle').value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label').value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('editLinkModal')\" [disabled]=\"!createLinkForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteLink()\">Delete Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n\n<!--CREATE LINK MODAL-->\n<ng-template #createLinkModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Link</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle').value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle').value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label').value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('createLinkModal')\" [disabled]=\"!createLinkForm.valid\">Create Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->", styles: [".imageUrl{max-width:30px}.labelPosition{position:relative;top:-55px;margin-right:30px;margin-left:30px}.link-line-solid{width:100%;position:relative;margin:15px;border-top:2px solid #777}.link-line-dotted{width:100%;position:relative;margin:15px;background-image:repeating-linear-gradient(to right,#cacaca,#cacaca 7px,transparent 7px,transparent 15px);height:2px}.iconImage{position:relative;top:4px}.arrow{position:absolute;top:20px;left:20px}\n"], dependencies: [{ kind: "directive", type: i4.NgClass, selector: "[ngClass]", inputs: ["class", "ngClass"] }, { kind: "directive", type: i4.NgForOf, selector: "[ngFor][ngForOf]", inputs: ["ngForOf", "ngForTrackBy", "ngForTemplate"] }, { kind: "directive", type: i4.NgIf, selector: "[ngIf]", inputs: ["ngIf", "ngIfThen", "ngIfElse"] }, { kind: "directive", type: i2$1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i2$1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i2$1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i2$1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i2$1.CheckboxControlValueAccessor, selector: "input[type=checkbox][formControlName],input[type=checkbox][formControl],input[type=checkbox][ngModel]" }, { kind: "directive", type: i2$1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i2$1.RadioControlValueAccessor, selector: "input[type=radio][formControlName],input[type=radio][formControl],input[type=radio][ngModel]", inputs: ["name", "formControlName", "value"] }, { kind: "directive", type: i2$1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i2$1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i2$1.FormGroupDirective, selector: "[formGroup]", inputs: ["formGroup"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "directive", type: i2$1.FormControlName, selector: "[formControlName]", inputs: ["formControlName", "disabled", "ngModel"], outputs: ["ngModelChange"] }, { kind: "directive", type: i2$1.FormGroupName, selector: "[formGroupName]", inputs: ["formGroupName"] }, { kind: "directive", type: i2$1.FormArrayName, selector: "[formArrayName]", inputs: ["formArrayName"] }, { kind: "component", type: i5.NgSelectComponent, selector: "ng-select", inputs: ["bindLabel", "bindValue", "markFirst", "placeholder", "notFoundText", "typeToSearchText", "addTagText", "loadingText", "clearAllText", "appearance", "dropdownPosition", "appendTo", "loading", "closeOnSelect", "hideSelected", "selectOnTab", "openOnEnter", "maxSelectedItems", "groupBy", "groupValue", "bufferAmount", "virtualScroll", "selectableGroup", "selectableGroupAsModel", "searchFn", "trackByFn", "clearOnBackspace", "labelForId", "inputAttrs", "tabIndex", "readonly", "searchWhileComposing", "minTermLength", "editableSearchTerm", "keyDownFn", "typeahead", "multiple", "addTag", "searchable", "clearable", "isOpen", "items", "compareWith", "clearSearchOnAdd", "deselectOnClick"], outputs: ["blur", "focus", "change", "open", "close", "search", "clear", "add", "remove", "scroll", "scrollToEnd"] }, { kind: "directive", type: i5.NgOptionTemplateDirective, selector: "[ng-option-tmp]" }, { kind: "directive", type: i5.NgHeaderTemplateDirective, selector: "[ng-header-tmp]" }] });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "17.3.12", type: ModalsComponent, selector: "app-modals", inputs: { editNodeData: "editNodeData", editLinksData: "editLinksData" }, outputs: { closeModalEvent: "closeModalEvent", createEditLinkEvent: "createEditLinkEvent", createEditNodeEvent: "createEditNodeEvent", deleteLinkEvent: "deleteLinkEvent", deleteNodeEvent: "deleteNodeEvent" }, viewQueries: [{ propertyName: "editNodeModal", first: true, predicate: ["editNodeModal"], descendants: true }, { propertyName: "createNodeModal", first: true, predicate: ["createNodeModal"], descendants: true }, { propertyName: "createLinkModal", first: true, predicate: ["createLinkModal"], descendants: true }, { propertyName: "editLinksModal", first: true, predicate: ["editLinksModal"], descendants: true }], usesInheritance: true, usesOnChanges: true, ngImport: i0, template: "<!--EDIT NODE MODAL-->\n<ng-template #editNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('editNodeModal')\" [disabled]=\"!createNodeForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteNode()\">Delete Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--CREATE NODE MODAL-->\n<ng-template #createNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('createNodeModal')\" [disabled]=\"!createNodeForm.valid\">Create Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--EDIT LINKS MODAL-->\n<ng-template #editLinksModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Links</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle')?.value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle')?.value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label')?.value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('editLinkModal')\" [disabled]=\"!createLinkForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteLink()\">Delete Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n\n<!--CREATE LINK MODAL-->\n<ng-template #createLinkModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Link</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle')?.value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle')?.value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label')?.value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('createLinkModal')\" [disabled]=\"!createLinkForm.valid\">Create Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->", styles: [".imageUrl{max-width:30px}.labelPosition{position:relative;top:-55px;margin-right:30px;margin-left:30px}.link-line-solid{width:100%;position:relative;margin:15px;border-top:2px solid #777}.link-line-dotted{width:100%;position:relative;margin:15px;background-image:repeating-linear-gradient(to right,#cacaca,#cacaca 7px,transparent 7px,transparent 15px);height:2px}.iconImage{position:relative;top:4px}.arrow{position:absolute;top:20px;left:20px}\n"], dependencies: [{ kind: "directive", type: i4.NgClass, selector: "[ngClass]", inputs: ["class", "ngClass"] }, { kind: "directive", type: i4.NgForOf, selector: "[ngFor][ngForOf]", inputs: ["ngForOf", "ngForTrackBy", "ngForTemplate"] }, { kind: "directive", type: i4.NgIf, selector: "[ngIf]", inputs: ["ngIf", "ngIfThen", "ngIfElse"] }, { kind: "directive", type: i2$1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i2$1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i2$1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i2$1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i2$1.CheckboxControlValueAccessor, selector: "input[type=checkbox][formControlName],input[type=checkbox][formControl],input[type=checkbox][ngModel]" }, { kind: "directive", type: i2$1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i2$1.RadioControlValueAccessor, selector: "input[type=radio][formControlName],input[type=radio][formControl],input[type=radio][ngModel]", inputs: ["name", "formControlName", "value"] }, { kind: "directive", type: i2$1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i2$1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i2$1.FormGroupDirective, selector: "[formGroup]", inputs: ["formGroup"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "directive", type: i2$1.FormControlName, selector: "[formControlName]", inputs: ["formControlName", "disabled", "ngModel"], outputs: ["ngModelChange"] }, { kind: "directive", type: i2$1.FormGroupName, selector: "[formGroupName]", inputs: ["formGroupName"] }, { kind: "directive", type: i2$1.FormArrayName, selector: "[formArrayName]", inputs: ["formArrayName"] }, { kind: "component", type: i5.NgSelectComponent, selector: "ng-select", inputs: ["bindLabel", "bindValue", "markFirst", "placeholder", "notFoundText", "typeToSearchText", "addTagText", "loadingText", "clearAllText", "appearance", "dropdownPosition", "appendTo", "loading", "closeOnSelect", "hideSelected", "selectOnTab", "openOnEnter", "maxSelectedItems", "groupBy", "groupValue", "bufferAmount", "virtualScroll", "selectableGroup", "selectableGroupAsModel", "searchFn", "trackByFn", "clearOnBackspace", "labelForId", "inputAttrs", "tabIndex", "readonly", "searchWhileComposing", "minTermLength", "editableSearchTerm", "keyDownFn", "typeahead", "multiple", "addTag", "searchable", "clearable", "isOpen", "items", "compareWith", "clearSearchOnAdd", "deselectOnClick"], outputs: ["blur", "focus", "change", "open", "close", "search", "clear", "add", "remove", "scroll", "scrollToEnd"] }, { kind: "directive", type: i5.NgOptionTemplateDirective, selector: "[ng-option-tmp]" }, { kind: "directive", type: i5.NgHeaderTemplateDirective, selector: "[ng-header-tmp]" }] });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "17.3.12", ngImport: i0, type: ModalsComponent, decorators: [{
             type: Component,
-            args: [{ selector: 'app-modals', template: "<!--EDIT NODE MODAL-->\n<ng-template #editNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('editNodeModal')\" [disabled]=\"!createNodeForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteNode()\">Delete Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--CREATE NODE MODAL-->\n<ng-template #createNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType').value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('createNodeModal')\" [disabled]=\"!createNodeForm.valid\">Create Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--EDIT LINKS MODAL-->\n<ng-template #editLinksModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Links</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle').value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle').value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label').value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('editLinkModal')\" [disabled]=\"!createLinkForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteLink()\">Delete Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n\n<!--CREATE LINK MODAL-->\n<ng-template #createLinkModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Link</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle').value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle').value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label').value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('createLinkModal')\" [disabled]=\"!createLinkForm.valid\">Create Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->", styles: [".imageUrl{max-width:30px}.labelPosition{position:relative;top:-55px;margin-right:30px;margin-left:30px}.link-line-solid{width:100%;position:relative;margin:15px;border-top:2px solid #777}.link-line-dotted{width:100%;position:relative;margin:15px;background-image:repeating-linear-gradient(to right,#cacaca,#cacaca 7px,transparent 7px,transparent 15px);height:2px}.iconImage{position:relative;top:4px}.arrow{position:absolute;top:20px;left:20px}\n"] }]
+            args: [{ selector: 'app-modals', template: "<!--EDIT NODE MODAL-->\n<ng-template #editNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('editNodeModal')\" [disabled]=\"!createNodeForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteNode()\">Delete Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--CREATE NODE MODAL-->\n<ng-template #createNodeModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Node</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createNodeForm\">\n      <div class=\"form-group\">\n        <label for=\"iconType\">Icon Type</label>\n        <div>\n          <input type=\"radio\" id=\"imageUrl\" formControlName=\"iconType\" value=\"url\"> Image URL\n          <input class=\"ml-5\" type=\"radio\" id=\"iconTypeSelect\" formControlName=\"iconType\" value=\"select\"> Choose Icon\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'url'\">\n        <label for=\"imageUrl\">Image URL</label>\n        <div class=\"input-group\">\n          <input type=\"text\" id=\"imageUrl\" formControlName=\"imageUrl\" class=\"form-control\" placeholder=\"Image URL\">\n          <button type=\"button\" class=\"btn btn-outline-secondary\" (click)=\"clearImageUrl()\">Clear</button>\n        </div>\n      </div>\n      <div class=\"form-group\" *ngIf=\"createNodeForm.get('iconType')?.value === 'select'\">\n        <label for=\"nodeIcon\">Choose Icon</label>\n        <ng-select\n        formControlName=\"icon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n      <div *ngIf=\"createNodeForm.errors?.iconOrImage\" class=\"text-danger\">\n        Please provide either an Image URL or choose an Icon, but not both.\n      </div>\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of nodeLabelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control mb-2\" placeholder=\"Label\" [id]=\"'node-label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeNodeLabel(i)\" [disabled]=\"nodeLabelArray.length <= 1\">Remove</button>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addNodeLabel()\">Add Label</button>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"nodeAdditionalIcon\">Additional icon</label>\n        <ng-select\n        formControlName=\"additionalIcon\"\n        [items]=\"iconsBuffer\"\n        [virtualScroll]=\"true\"\n        [loading]=\"loading\"\n        bindLabel=\"name\"\n        bindValue=\"icon\"\n        [editableSearchTerm]=\"true\"\n        placeholder=\"Select icon\"\n        appendTo=\"body\"\n        [trackByFn]=\"trackByFn\"\n        (scroll)=\"onScroll($event)\"\n        (scrollToEnd)=\"onScrollToEnd()\"\n      >\n        <ng-template ng-header-tmp>\n          <small class=\"form-text text-muted\"\n            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small\n          >\n        </ng-template>\n        <ng-template ng-option-tmp let-item=\"item\">\n          <i class=\"fa fa-light\">{{item.icon}}</i>\n          <span class=\"ml-3\">{{ item.name }}</span>\n        </ng-template>\n      </ng-select>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditNode('createNodeModal')\" [disabled]=\"!createNodeForm.valid\">Create Node</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n<!--EDIT LINKS MODAL-->\n<ng-template #editLinksModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Edit Links</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle')?.value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle')?.value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label')?.value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('editLinkModal')\" [disabled]=\"!createLinkForm.valid\">Save Changes</button>\n    <button type=\"button\" class=\"btn btn-danger\" (click)=\"deleteLink()\">Delete Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->\n\n\n<!--CREATE LINK MODAL-->\n<ng-template #createLinkModal>\n  <div class=\"modal-header\">\n    <h4 class=\"modal-title pull-left\">Create Link</h4>\n    <button type=\"button\" class=\"btn-close close pull-right\" aria-label=\"Close\" (click)=\"closeModal('modalRef')\">\n      <span aria-hidden=\"true\" class=\"visually-hidden\">&times;</span>\n    </button>\n  </div>\n  <div class=\"modal-body\">\n    <form [formGroup]=\"createLinkForm\">\n      <div class=\"col-sm-12 d-flex flex-column\">\n        <div class=\"d-flex mb-3\">\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-left\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"sourceArrow\" formControlName=\"sourceArrow\" class=\"form-check-input\">\n              <label class=\"d-none form-check-label\" for=\"leftArrow\"></label>\n            </span>\n          </div>\n          <div class=\"iconImage ml-3\">\n            <ng-container *ngIf=\"targetImageUrl; else targetIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"targetImageUrl\" />\n            </ng-container>\n            <ng-template #targetIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{targetIcon}}</i>\n            </ng-template>\n          </div>\n          <div\n            [ngClass]=\"{\n              'link-line-solid': createLinkForm.get('lineStyle')?.value === 'Solid',\n              'link-line-dotted': createLinkForm.get('lineStyle')?.value === 'Dotted'\n            }\"\n          >\n          </div>\n          <div class=\"iconImage mr-3\">\n            <ng-container *ngIf=\"sourceImageUrl; else sourceIconTemplate\">\n              <img class=\"imageUrl\" [src]=\"sourceImageUrl\" />\n            </ng-container>\n            <ng-template #sourceIconTemplate>\n              <i class=\"fa-solid fa-2x\">{{sourceIcon}}</i>\n            </ng-template>\n          </div>\n          <div class=\"iconImage\">\n            <span><i class=\"fas fa-arrow-right\"></i></span>\n            <span class=\"arrow\">\n              <input type=\"checkbox\" id=\"targetArrow\" formControlName=\"targetArrow\" class=\"form-check-input\">\n              <label class=\"form-check-label\" for=\"rightArrow\"></label>\n            </span>\n          </div>\n        </div>\n        <div class=\"d-flex justify-content-between mb-3\">\n          <div class=\"text-left d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of targetLabels\">{{ label }}</span>\n          </div>\n          <div class=\"text-right d-block font-weight-bold\" style=\"font-size: 12px\">\n            <span class=\"d-block\" *ngFor=\"let label of sourceLabels\">{{ label }}</span>\n          </div>\n        </div>\n        <div *ngIf=\"createLinkForm.get('label')?.value?.length\" class=\"labelPosition text-center\">\n          <span *ngFor=\"let label of createLinkForm.get('label')?.value\">\n            <span class=\"d-block\">{{ label.label }}  <span style=\"color: #856404;\" *ngIf=\"label.linkIcon\"><i class=\"fas fa-link\"></i></span></span>\n          </span>\n        </div>\n      </div>\n      <div class=\"form-group\">\n        <label for=\"lineStyle\">Line Style</label>\n        <select id=\"lineStyle\" formControlName=\"lineStyle\" class=\"form-control\">\n          <option value=\"Solid\">Solid</option>\n          <option value=\"Dotted\">Dotted</option>\n        </select>\n      </div>\n\n      <div class=\"form-group\">\n        <label for=\"label\">Labels</label>\n        <div formArrayName=\"label\">\n          <div *ngFor=\"let label of labelArray.controls; let i = index\" [formGroupName]=\"i\"\n            class=\"d-flex flex-column align-items-start\">\n            <div class=\"d-flex align-items-center w-100\">\n              <input formControlName=\"label\" class=\"form-control\" placeholder=\"Label\" [id]=\"'label-' + i\">\n              <button type=\"button\" class=\"btn btn-danger ml-2\" (click)=\"removeLabel(i)\" [disabled]=\"labelArray.length <= 1\">Remove</button>\n            </div>\n            <div class=\"form-group form-check\">\n              <input type=\"checkbox\" formControlName=\"linkIcon\" class=\"form-check-input\" [id]=\"'linkIcon-' + i\">\n              <label [for]=\"'linkIcon-' + i\">Link Icon?</label>\n            </div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"btn btn-secondary mt-2\" (click)=\"addLabel()\">Add Label</button>\n      </div>\n    </form>\n  </div>\n  <div class=\"modal-footer\">\n    <button type=\"button\" class=\"btn btn-secondary\" (click)=\"closeModal('modalRef')\">Cancel</button>\n    <button type=\"button\" class=\"btn btn-primary\" (click)=\"createEditLink('createLinkModal')\" [disabled]=\"!createLinkForm.valid\">Create Link</button>\n  </div>\n</ng-template>\n<!-- ./MODAL-->", styles: [".imageUrl{max-width:30px}.labelPosition{position:relative;top:-55px;margin-right:30px;margin-left:30px}.link-line-solid{width:100%;position:relative;margin:15px;border-top:2px solid #777}.link-line-dotted{width:100%;position:relative;margin:15px;background-image:repeating-linear-gradient(to right,#cacaca,#cacaca 7px,transparent 7px,transparent 15px);height:2px}.iconImage{position:relative;top:4px}.arrow{position:absolute;top:20px;left:20px}\n"] }]
         }], ctorParameters: () => [{ type: i1.BsModalService }, { type: i2$1.FormBuilder }, { type: DexieService }], propDecorators: { editNodeData: [{
                 type: Input
             }], editLinksData: [{
@@ -703,6 +698,15 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "17.3.12", ngImpo
                 args: ['editLinksModal']
             }] } });
 
+function endpointId(endpoint) {
+    return typeof endpoint === 'string' ? endpoint : endpoint.id;
+}
+function linkKey(link) {
+    return `${endpointId(link.source)}_${endpointId(link.target)}_${link.labelIndex ?? ''}`;
+}
+function edgeKey(link) {
+    return `${endpointId(link.source)}_${endpointId(link.target)}`;
+}
 class VisualiserGraphService {
     dexieService;
     constructor(dexieService) {
@@ -713,17 +717,17 @@ class VisualiserGraphService {
     gBrush = null;
     brushMode = false;
     brushing = false;
-    shiftKey;
+    shiftKey = false;
     extent = null;
     zoom = false;
     zoomToFit = false;
-    resetSearch;
+    resetSearch = false;
     /** RxJS subject to listen for updates of the selection */
     selectedNodesArray = new Subject();
     dblClickNodePayload = new Subject();
     dblClickLinkPayload = new Subject();
     selectedLinkArray = new Subject();
-    saveGraphData = new ReplaySubject();
+    saveGraphData = new ReplaySubject(1);
     update(data, element, zoom, zoomToFit) {
         const svg = d3.select(element);
         this.zoom = zoom;
@@ -732,6 +736,14 @@ class VisualiserGraphService {
     }
     ticked(link, node, edgepaths) {
         link.each(function (d, i, n) {
+            if (typeof d.source === 'string' ||
+                typeof d.target === 'string' ||
+                d.source.x === undefined ||
+                d.source.y === undefined ||
+                d.target.x === undefined ||
+                d.target.y === undefined) {
+                return;
+            }
             // Total difference in x and y from source to target
             const diffX = d.target.x - d.source.x;
             const diffY = d.target.y - d.source.y;
@@ -747,7 +759,7 @@ class VisualiserGraphService {
                 .attr('y2', d.target.y - offsetY);
         });
         node.attr('transform', function (d) {
-            return `translate(${d.x}, ${d.y + 50})`;
+            return `translate(${d.x ?? 0}, ${(d.y ?? 0) + 50})`;
         });
         // Sets a boundry for the nodes
         // node.attr('cx', function (d) {
@@ -757,9 +769,23 @@ class VisualiserGraphService {
         //   return (d.y = Math.max(50, Math.min(600 - 40, d.y)));
         // });
         edgepaths.attr('d', function (d) {
+            if (typeof d.source === 'string' ||
+                typeof d.target === 'string' ||
+                d.source.x === undefined ||
+                d.source.y === undefined ||
+                d.target.x === undefined ||
+                d.target.y === undefined) {
+                return '';
+            }
             return `M ${d.source.x} ${d.source.y} L ${d.target.x} ${d.target.y}`;
         });
         edgepaths.attr('transform', function (d) {
+            if (typeof d.source === 'string' ||
+                typeof d.target === 'string' ||
+                d.source.x === undefined ||
+                d.target.x === undefined) {
+                return null;
+            }
             if (d.target.x < d.source.x) {
                 const bbox = this.getBBox();
                 const rx = bbox.x + bbox.width / 2;
@@ -794,29 +820,26 @@ class VisualiserGraphService {
         return svg;
     }
     forceSimulation(_d3, { width, height }) {
-        return _d3
+        const linkForce = _d3
+            .forceLink()
+            .id((d) => d.id)
+            .distance(500)
+            .strength(1);
+        const simulation = _d3
             .forceSimulation()
             .velocityDecay(0.1)
-            .force('link', _d3
-            .forceLink()
-            .id(function (d) {
-            return d.id;
-        })
-            .distance(500)
-            .strength(1))
+            .force('link', linkForce)
             .force('charge', _d3.forceManyBody().strength(0.1))
             .force('center', _d3.forceCenter(width / 2, height / 2))
             .force('collision', _d3.forceCollide().radius(15));
+        return { simulation, linkForce };
     }
     compareAndMarkNodesNew(nodes, old_nodes) {
         // Create a map of ids to node objects for the old_nodes array
-        const oldMap = old_nodes.reduce((map, node) => {
-            map[node.id] = node;
-            return map;
-        }, {});
+        const oldMap = new Map(old_nodes.map((node) => [node.id, node]));
         // Check each node in the nodes array to see if it's new or not
         nodes.forEach((node) => {
-            if (!oldMap[node.id]) {
+            if (!oldMap.has(node.id)) {
                 // Node is new, mark it with the newItem property
                 node.newItem = true;
                 // Remove the dagre coordinates from new nodes so we can set a random one in view
@@ -856,7 +879,11 @@ class VisualiserGraphService {
                     node.fy = crypto.getRandomValues(new Uint32Array(1))[0] % height;
                     canPlaceNode = !nodeData.some((otherNode) => {
                         if (otherNode.fx === null ||
+                            otherNode.fx === undefined ||
                             otherNode.fy === null ||
+                            otherNode.fy === undefined ||
+                            node.fx === null ||
+                            node.fy === null ||
                             otherNode === node) {
                             return false;
                         }
@@ -876,19 +903,28 @@ class VisualiserGraphService {
         return nodeData;
     }
     async _update(_d3, svg, data) {
+        const isShiftKeyPressed = () => this.shiftKey;
         const { nodes, links } = data;
         this.nodes = nodes || [];
         this.links = links || [];
         // Disable the reset btn
         const resetBtn = document.getElementById('reset_graph');
         const saveBtn = document.getElementById('save_graph');
-        if (resetBtn) {
+        if (resetBtn && saveBtn) {
             resetBtn.setAttribute('disabled', 'true');
             saveBtn.setAttribute('disabled', 'true');
         }
         // Width/Height of canvas
-        const parentWidth = _d3.select('svg').node().parentNode.clientWidth;
-        const parentHeight = _d3.select('svg').node().parentNode.clientHeight;
+        const svgElement = svg.node();
+        if (!svgElement) {
+            throw new Error('The graph SVG element is unavailable.');
+        }
+        const parentElement = svgElement.parentElement;
+        if (!parentElement) {
+            throw new Error('The graph SVG element has no parent element.');
+        }
+        const parentWidth = parentElement.clientWidth;
+        const parentHeight = parentElement.clientHeight;
         // Check to see if nodes are in Dexie
         const oldData = await this.dexieService.getGraphData('nodes');
         const oldNodes = oldData ? oldData.nodes : [];
@@ -907,7 +943,7 @@ class VisualiserGraphService {
         // If nodes don't have a fx/fy coordinate we generate a random one - dagre nodes without links and new nodes added to canvas have null coordinates by design
         this.nodes = this.randomiseNodePositions(this.nodes, parentWidth, parentHeight);
         // Getting parents lineStyle and adding it to child objects
-        const relationshipsArray = this.links.map(({ lineStyle, targetArrow, sourceArrow, relationships }) => relationships.map((r) => ({
+        const relationshipsArray = this.links.map(({ lineStyle, targetArrow, sourceArrow, relationships }) => (relationships ?? []).map((r) => ({
             parentLineStyle: lineStyle,
             parentSourceArrow: sourceArrow,
             parentTargetArrow: targetArrow,
@@ -925,7 +961,7 @@ class VisualiserGraphService {
         d3.select('svg').append('g');
         // Zoom Start
         const zoomContainer = _d3.select('svg g');
-        let currentZoom = d3.zoomTransform(d3.select('svg').node());
+        let currentZoom = d3.zoomTransform(svgElement);
         const updateZoomLevel = () => {
             const currentScale = currentZoom.k;
             const maxScale = zoom.scaleExtent()[1];
@@ -977,7 +1013,7 @@ class VisualiserGraphService {
                 }
             }
         };
-        let zoomedInit;
+        let zoomedInit = false;
         const zoomed = () => {
             const transform = d3.event.transform;
             zoomContainer.attr('transform', `translate(${transform.x}, ${transform.y}) scale(${transform.k})`);
@@ -989,17 +1025,21 @@ class VisualiserGraphService {
             .zoom()
             .scaleExtent([0.5, 1.5])
             .on('start', function () {
-            d3.select(this).style('cursor', this.zoom ? null : 'grabbing');
+            d3.select(this).style('cursor', 'grabbing');
         })
-            .on('zoom', this.zoom ? zoomed : null)
             .on('end', function () {
             d3.select(this).style('cursor', 'grab');
         });
+        if (this.zoom) {
+            zoom.on('zoom', zoomed);
+        }
         svg
             .call(zoom)
             .style('cursor', 'grab')
-            .on(this.zoom ? null : 'wheel.zoom', null)
             .on('dblclick.zoom', null);
+        if (!this.zoom) {
+            svg.on('wheel.zoom', null);
+        }
         zoom.filter(() => !d3.event.shiftKey);
         // Zoom button controls
         d3.select('#zoom_in').on('click', function () {
@@ -1016,7 +1056,11 @@ class VisualiserGraphService {
         });
         // Zoom to fit function and Button
         const handleZoomToFit = () => {
-            const nodeBBox = zoomContainer.node().getBBox();
+            const zoomContainerElement = zoomContainer.node();
+            if (!zoomContainerElement) {
+                return;
+            }
+            const nodeBBox = zoomContainerElement.getBBox();
             // Calculate scale and translate values to fit all nodes
             const padding = 30;
             const scaleX = (parentWidth - padding * 2) / nodeBBox.width;
@@ -1055,9 +1099,7 @@ class VisualiserGraphService {
             // Update the currentZoom variable with the new transform
             // zoomedInit - created because if zoomToFit is called before anything else it screws up the base transform - e.g. showCurrentMatch
             if (zoomedInit) {
-                currentZoom.x = translateX;
-                currentZoom.y = translateY;
-                currentZoom.k = scale;
+                currentZoom = d3.zoomIdentity.translate(translateX, translateY).scale(scale);
             }
             updateZoomLevel();
         };
@@ -1182,8 +1224,18 @@ class VisualiserGraphService {
         const searchBtn = document.getElementById('searchButton');
         // Check to see if exists - control bool
         if (searchBtn) {
-            const searchInput = document.getElementById('searchInput');
-            const clearButton = document.getElementById('clearButton');
+            const searchInputElement = document.getElementById('searchInput');
+            const clearButtonElement = document.getElementById('clearButton');
+            const prevButton = document.getElementById('prevButton');
+            const nextButton = document.getElementById('nextButton');
+            if (!(searchInputElement instanceof HTMLInputElement) ||
+                !(clearButtonElement instanceof HTMLButtonElement) ||
+                !(prevButton instanceof HTMLButtonElement) ||
+                !(nextButton instanceof HTMLButtonElement)) {
+                throw new Error('Search controls are unavailable.');
+            }
+            const searchInput = searchInputElement;
+            const clearButton = clearButtonElement;
             const handleSearch = (event) => {
                 if (event.key === 'Enter') {
                     event.preventDefault();
@@ -1201,7 +1253,11 @@ class VisualiserGraphService {
                     return d3.select(this).attr('id') === matchingNode.id;
                 });
                 // Add a new background circle to the entire <g> node
-                const bbox = nodeWrapper.node().getBBox();
+                const nodeWrapperElement = nodeWrapper.node();
+                if (!nodeWrapperElement) {
+                    return;
+                }
+                const bbox = nodeWrapperElement.getBBox();
                 const centerX = bbox.x + bbox.width / 2;
                 const centerY = bbox.y + bbox.height / 2;
                 const radius = Math.max(bbox.width + 30, bbox.height) / 2;
@@ -1226,21 +1282,26 @@ class VisualiserGraphService {
                     .attr('r', radius)
                     .attr('opacity', '0.3');
                 // Zoom to the matching node
-                const zoomTransform = d3.zoomTransform(svg.node());
+                const zoomTransform = d3.zoomTransform(svgElement);
                 const { k } = zoomTransform;
                 const { fx, fy } = matchingNode;
+                if (fx === null || fy === null) {
+                    return;
+                }
                 const newZoomTransform = d3.zoomIdentity
                     .translate(-fx * k + parentWidth / 2, -fy * k + parentHeight / 2)
                     .scale(k);
-                zoomContainer
+                svg
                     .transition()
                     .duration(750)
                     .call(zoom.transform, newZoomTransform);
                 // Disable/Enable navigation buttons
-                const prevButton = document.getElementById('prevButton');
-                const nextButton = document.getElementById('nextButton');
-                prevButton.disabled = currentMatchIndex === 0;
-                nextButton.disabled = currentMatchIndex === matchingNodes.length - 1;
+                if (prevButton) {
+                    prevButton.disabled = currentMatchIndex === 0;
+                }
+                if (nextButton) {
+                    nextButton.disabled = currentMatchIndex === matchingNodes.length - 1;
+                }
             };
             const performSearch = () => {
                 // Remove any previously added background circle
@@ -1273,19 +1334,21 @@ class VisualiserGraphService {
             const showNoMatches = () => {
                 // Reset zoom level
                 const newZoomTransform = d3.zoomIdentity.translate(0, 0).scale(1);
-                zoomContainer
+                svg
                     .transition()
                     .duration(750)
                     .call(zoom.transform, newZoomTransform);
                 updateZoomLevel();
                 // Disable navigation buttons
-                const prevButton = document.getElementById('prevButton');
-                const nextButton = document.getElementById('nextButton');
-                prevButton.disabled = true;
-                nextButton.disabled = true;
+                if (prevButton) {
+                    prevButton.disabled = true;
+                }
+                if (nextButton) {
+                    nextButton.disabled = true;
+                }
                 // Show "no matches found" text with fade-in transition
                 const noMatchesText = document.getElementById('noMatchesText');
-                if (searchInput.value !== '') {
+                if (noMatchesText && searchInput.value !== '') {
                     noMatchesText.classList.add('show');
                     // Fade away after a few seconds
                     setTimeout(() => {
@@ -1331,19 +1394,13 @@ class VisualiserGraphService {
             searchInput.addEventListener('input', updateClearButton);
             searchBtn.addEventListener('click', performSearch);
             clearButton.addEventListener('click', clearSearchInput);
-            document
-                .getElementById('searchInput')
-                .addEventListener('keydown', handleSearch);
-            document
-                .getElementById('nextButton')
-                .addEventListener('click', navigateNext);
-            document
-                .getElementById('prevButton')
-                .addEventListener('click', navigatePrevious);
+            searchInput.addEventListener('keydown', handleSearch);
+            nextButton.addEventListener('click', navigateNext);
+            prevButton.addEventListener('click', navigatePrevious);
         }
         // For arrows
         this.initDefinitions(svg);
-        const simulation = this.forceSimulation(_d3, {
+        const { simulation, linkForce } = this.forceSimulation(_d3, {
             width: +svg.attr('width'),
             height: +svg.attr('height'),
         });
@@ -1367,21 +1424,25 @@ class VisualiserGraphService {
                 .style('fill-opacity', 0.4);
         })
             .on('brush', () => {
-            this.extent = d3.event.selection;
-            if (!d3.event.sourceEvent || !this.extent || !this.brushMode)
+            const selection = d3.event.selection;
+            this.extent = selection;
+            if (!d3.event.sourceEvent || !selection || !this.brushMode)
                 return;
             if (!currentZoom)
                 return;
             nodeEnter
                 .classed('selected', (d) => {
-                const isInSelection = d3.event.selection[0][0] <= d.x * currentZoom.k + currentZoom.x &&
-                    d.x * currentZoom.k + currentZoom.x < d3.event.selection[1][0] &&
-                    d3.event.selection[0][1] <= d.y * currentZoom.k + currentZoom.y &&
-                    d.y * currentZoom.k + currentZoom.y < d3.event.selection[1][1];
+                if (d.x === undefined || d.y === undefined) {
+                    return false;
+                }
+                const isInSelection = selection[0][0] <= d.x * currentZoom.k + currentZoom.x &&
+                    d.x * currentZoom.k + currentZoom.x < selection[1][0] &&
+                    selection[0][1] <= d.y * currentZoom.k + currentZoom.y &&
+                    d.y * currentZoom.k + currentZoom.y < selection[1][1];
                 return (d.selected = Boolean(d.previouslySelected) !== isInSelection);
             })
                 .select('.nodeText')
-                .classed('selected', (d) => d.selected)
+                .classed('selected', (d) => Boolean(d.selected))
                 .style('fill', (d) => (d.selected ? 'blue' : '#999'))
                 .style('font-weight', (d) => (d.selected ? 700 : 400));
             this.extent = d3.event.selection;
@@ -1399,7 +1460,7 @@ class VisualiserGraphService {
             nodeEnter
                 .select('.nodeText')
                 .filter(function () {
-                return !d3.select(this.parentNode).classed('selected');
+                return !this.parentElement?.classList.contains('selected');
             })
                 .style('fill', '#212529')
                 .style('font-weight', 400);
@@ -1453,8 +1514,9 @@ class VisualiserGraphService {
                 this.shiftKey = true;
                 if (!this.gBrush) {
                     this.brushMode = true;
-                    this.gBrush = gBrushHolder.append('g').attr('class', 'brush');
-                    this.gBrush.call(brush);
+                    const brushSelection = gBrushHolder.append('g').attr('class', 'brush');
+                    this.gBrush = brushSelection;
+                    brushSelection.call(brush);
                 }
             }
         };
@@ -1466,10 +1528,9 @@ class VisualiserGraphService {
             return (index ===
                 linksArray.findIndex((obj) => obj.source === source && obj.target === target));
         });
-        const link = zoomContainer.selectAll().data(filteredLine, function (d) {
-            return d.id;
-        });
-        zoomContainer.selectAll('line').data(link).exit().remove();
+        const link = zoomContainer
+            .selectAll('line')
+            .data(filteredLine, edgeKey);
         const linkEnter = link
             .join('line')
             .style('stroke', function (d) {
@@ -1507,61 +1568,52 @@ class VisualiserGraphService {
             }
             return null;
         });
-        link.append('title').text(function (d) {
-            return d.label;
-        });
-        const edgepaths = zoomContainer.selectAll().data(this.links, function (d) {
-            return d.id;
-        });
-        zoomContainer.selectAll('path').data(edgepaths).exit().remove();
+        link
+            .selectAll('title')
+            .data((d) => [d])
+            .join('title')
+            .text((d) => Array.isArray(d.label) ? d.label.join(', ') : d.label ?? '');
+        const edgepaths = zoomContainer
+            .selectAll('path.edgepath')
+            .data(this.links, linkKey);
         const edgepathsEnter = edgepaths
             .join('svg:path')
             .attr('class', 'edgepath')
             .attr('fill-opacity', 0)
             .attr('stroke-opacity', 0)
-            .attr('id', function (d, i) {
-            return 'edgepath' + i;
-        });
-        const edgelabels = zoomContainer.selectAll().data(this.links, function (d) {
-            return d.id;
-        });
-        zoomContainer.selectAll('text').data(edgelabels).exit().remove();
+            .attr('id', (d) => `edgepath_${linkKey(d)}`);
+        const edgelabels = zoomContainer
+            .selectAll('text.edgelabel')
+            .data(this.links, linkKey);
         const edgelabelsEnter = edgelabels
             .enter()
             .append('text')
+            .attr('class', 'edgelabel');
+        const edgelabelsMerged = edgelabelsEnter.merge(edgelabels)
             .attr('class', 'edgelabel')
-            .attr('id', function (d) {
-            const suffix = '_text';
-            const source = d.source ? d.source : '';
-            const target = d.target ? d.target : '';
-            return `${source}_${target}${suffix}`;
-        })
+            .attr('id', (d) => `${linkKey(d)}_text`)
             .style('text-anchor', 'middle')
             .attr('font-size', 14)
             .attr('dy', function (d) {
-            return d.dy;
+            return d.dy ?? 0;
         });
         svg.selectAll('.edgelabel').on('dblclick', () => {
             const dblClick = d3.select(_d3.event.currentTarget).data();
             this.dblClickLinkPayload.next(dblClick);
         });
-        edgelabelsEnter
-            .append('textPath')
-            .attr('xlink:href', function (d, i) {
-            return '#edgepath' + i;
-        })
+        const textPaths = edgelabelsMerged
+            .selectAll('textPath')
+            .data((d) => [d])
+            .join('textPath')
+            .attr('xlink:href', (d) => `#edgepath_${linkKey(d)}`)
             .style('cursor', 'pointer')
             .attr('dominant-baseline', 'bottom')
             .attr('startOffset', '50%')
-            .text(function (d) {
-            return d.label;
-        });
-        edgelabelsEnter
-            .selectAll('textPath')
-            .filter(function (d) {
-            return d.linkIcon;
-        })
-            .append('tspan')
+            .text((d) => Array.isArray(d.label) ? d.label.join(', ') : d.label ?? '');
+        textPaths
+            .selectAll('tspan.fa')
+            .data((d) => d.linkIcon ? [d] : [])
+            .join('tspan')
             .style('fill', '#856404')
             .style('font-weight', '700')
             .attr('class', 'fa')
@@ -1604,25 +1656,23 @@ class VisualiserGraphService {
             const localSelectedLinkArray = d3.select(_d3.event.currentTarget).data();
             this.selectedLinkArray.next(localSelectedLinkArray);
         });
-        const node = zoomContainer.selectAll().data(this.nodes, function (d) {
+        const node = zoomContainer.selectAll('g.node-wrapper').data(this.nodes, function (d) {
             return d.id;
         });
-        zoomContainer.selectAll('g').data(node).exit().remove();
+        zoomContainer.selectAll('g.node-wrapper').data(this.nodes).exit().remove();
         const nodeEnter = node
             .join('g')
             .call(_d3
             .drag()
             .on('start', function dragstarted(d) {
             // Enable the save & reset btn
-            if (resetBtn) {
-                document
-                    .getElementById('reset_graph')
-                    .removeAttribute('disabled');
-                document.getElementById('save_graph').removeAttribute('disabled');
+            if (resetBtn && saveBtn) {
+                resetBtn.removeAttribute('disabled');
+                saveBtn.removeAttribute('disabled');
             }
             if (!_d3.event.active)
                 simulation.alphaTarget(0.9).restart();
-            if (!d.selected && !this.shiftKey) {
+            if (!d.selected && !isShiftKeyPressed()) {
                 // if this node isn't selected, then we have to unselect every other node
                 nodeEnter.classed('selected', function (p) {
                     return (p.selected = p.previouslySelected = false);
@@ -1643,29 +1693,29 @@ class VisualiserGraphService {
             });
             nodeEnter
                 .filter(function (d) {
-                return d.selected;
+                return Boolean(d.selected);
             })
                 .each(function (d) {
-                d.fx = d.x;
-                d.fy = d.y;
+                d.fx = d.x ?? null;
+                d.fy = d.y ?? null;
             });
         })
             .on('drag', function dragged() {
             nodeEnter
                 .filter(function (d) {
-                return d.selected;
+                return Boolean(d.selected);
             })
                 .each(function (d) {
-                d.fx += _d3.event.dx;
-                d.fy += _d3.event.dy;
+                d.fx = (d.fx ?? d.x ?? 0) + _d3.event.dx;
+                d.fy = (d.fy ?? d.y ?? 0) + _d3.event.dy;
             });
         })
             .on('end', (d) => {
             if (!_d3.event.active) {
                 simulation.alphaTarget(0.3).restart();
             }
-            d.fx = d.x;
-            d.fy = d.y;
+            d.fx = d.x ?? null;
+            d.fy = d.y ?? null;
             // Subscribes to updated graph positions for save
             this.saveGraphData.next(data);
         }))
@@ -1769,14 +1819,22 @@ class VisualiserGraphService {
         });
         // Right click on a node highlights for context menu
         svg.selectAll('.node-wrapper').on('contextmenu', () => {
-            // counts number of selected classes to not exceed 2
-            const selectedSize = svg
-                .selectAll('.selected')
-                .selectAll('.nodeText')
-                .size();
-            if (selectedSize !== 2) {
-                // We don't want to remove style if they are obtaining the context menu for just two nodes (create link option)
-                svg.selectAll('.selected').classed('selected', false);
+            const target = _d3.event.currentTarget;
+            const selectedNodes = svg
+                .selectAll('.node-wrapper.selected')
+                .data();
+            const targetIsSelected = selectedNodes.some((selectedNode) => selectedNode.id === target.id);
+            if (selectedNodes.length === 2 && targetIsSelected) {
+                this.selectedNodesArray.next(selectedNodes);
+            }
+            else {
+                // Clear any previous selection before showing the single-node context menu.
+                svg.selectAll('.node-wrapper.selected')
+                    .classed('selected', false)
+                    .each((selectedNode) => {
+                    selectedNode.selected = false;
+                    selectedNode.previouslySelected = false;
+                });
                 this.selectedNodesArray.next([]);
                 _d3
                     .selectAll('.edgelabel')
@@ -1795,7 +1853,7 @@ class VisualiserGraphService {
             }
         });
         //click on canvas to remove selected nodes
-        _d3.select('svg').on('click', () => {
+        svg.on('click', () => {
             nodeEnter.each(function (d) {
                 d.selected = false;
                 d.previouslySelected = false;
@@ -1820,7 +1878,7 @@ class VisualiserGraphService {
         nodeEnter
             .filter(function (d) {
             if (!d.imageUrl || d.imageUrl === '') {
-                return null;
+                return false;
             }
             return true;
         })
@@ -1846,7 +1904,7 @@ class VisualiserGraphService {
         nodeEnter
             .filter(function (d) {
             if (!d.icon || d.icon === '') {
-                return null;
+                return false;
             }
             return true;
         })
@@ -1868,7 +1926,9 @@ class VisualiserGraphService {
             .style('font-size', '35px')
             .style('cursor', 'pointer');
         const nodeText = nodeEnter
-            .append('text')
+            .selectAll('text.nodeText')
+            .data((d) => [d], (d) => d.id)
+            .join('text')
             .attr('id', 'nodeText')
             .attr('class', 'nodeText')
             .style('text-anchor', 'middle')
@@ -1881,10 +1941,9 @@ class VisualiserGraphService {
             return `${id}_${suffix}`;
         });
         nodeText
-            .selectAll('tspan.text')
+            .selectAll('tspan.nodeTextTspan')
             .data((d) => d.label)
-            .enter()
-            .append('tspan')
+            .join('tspan')
             .attr('class', 'nodeTextTspan')
             .text((d) => d)
             .style('font-size', '14px')
@@ -1894,7 +1953,7 @@ class VisualiserGraphService {
         nodeEnter
             .filter(function (d) {
             if (!d.additionalIcon) {
-                return null;
+                return false;
             }
             return true;
         })
@@ -1917,7 +1976,7 @@ class VisualiserGraphService {
         nodeEnter
             .filter(function (d) {
             if (!d.newItem) {
-                return null;
+                return false;
             }
             return true;
         })
@@ -1951,14 +2010,11 @@ class VisualiserGraphService {
             .duration(1000)
             .attr('fill', '#212529')
             .attr('font-weight', 400)
-            .attr('fill-opacity', 1)
-            .on('end', function () {
-            return d3.select(this).call(_d3.transition);
-        });
+            .attr('fill-opacity', 1);
         nodeEnter
             .filter(function (d) {
             if (!d.newItem) {
-                return null;
+                return false;
             }
             return true;
         })
@@ -1986,15 +2042,14 @@ class VisualiserGraphService {
             .transition()
             .duration(1000)
             .attr('width', 32)
-            .attr('height', 32)
-            .on('end', function () {
-            return d3.select(this).call(d3.transition);
-        });
+            .attr('height', 32);
         // Remove the newClass so they don't animate next time
         this.nodes = this.removeNewItem(this.nodes);
-        nodeEnter.append('title').text(function (d) {
-            return d.label;
-        });
+        nodeEnter
+            .selectAll('title')
+            .data((d) => [d])
+            .join('title')
+            .text((d) => d.label.join(', '));
         const maxTicks = 30;
         let tickCount = 0;
         let zoomToFitCalled = false;
@@ -2009,7 +2064,7 @@ class VisualiserGraphService {
                 tickCount++;
             }
         });
-        simulation.force('link').links(this.links);
+        linkForce.links(this.links);
         this.saveGraphData.next(data);
     }
     resetGraph(initialData, element, zoom, zoomToFit) {
@@ -2061,15 +2116,18 @@ class DagreNodesOnlyLayout {
         acyclicer: undefined,
         ranker: 'network-simplex',
     };
-    dagreGraph;
-    dagreNodes;
-    dagreEdges;
+    dagreGraph = new dagre.graphlib.Graph();
+    dagreNodes = [];
+    dagreEdges = [];
     renderLayout(graph) {
         this.createDagreGraph(graph);
         dagre.layout(this.dagreGraph);
         for (const dagreNodeId of this.dagreGraph.nodes()) {
             const dagreNode = this.dagreGraph.node(dagreNodeId);
             const node = graph.nodes.find((n) => n.id === dagreNodeId);
+            if (!node) {
+                continue;
+            }
             if (node.fx === null && node.fy === null) {
                 // Check if the node has any associated edges
                 const hasAssociatedEdges = graph.links.some((link) => link.source === dagreNodeId || link.target === dagreNodeId);
@@ -2092,6 +2150,9 @@ class DagreNodesOnlyLayout {
         for (const dagreNodeId of this.dagreGraph.nodes()) {
             const dagreNode = this.dagreGraph.node(dagreNodeId);
             const node = graph.nodes.find((n) => n.id === dagreNodeId);
+            if (!node) {
+                continue;
+            }
             // Check if the node has any associated edges
             const hasAssociatedEdges = graph.links.some((link) => link.source === dagreNodeId || link.target === dagreNodeId);
             if (hasAssociatedEdges) {
@@ -2188,16 +2249,16 @@ class VisualiserGraphComponent {
     graphElement;
     contextMenu;
     saveGraphDataEvent = new EventEmitter();
-    selectedNodesArray;
-    selectedNodeId;
-    selectedLinkArray;
-    saveGraphData;
-    width;
+    selectedNodesArray = [];
+    selectedNodeId = null;
+    selectedLinkArray = [];
+    saveGraphData = null;
+    width = 0;
     showSearch = false;
-    savedGraphData;
-    dataId;
+    savedGraphData = null;
+    dataId = '';
     showConfirmation = false;
-    buttonBarRightPosition;
+    buttonBarRightPosition = '0';
     editLinksData = null;
     editNodeData = null;
     readOnly = false;
@@ -2244,7 +2305,7 @@ class VisualiserGraphComponent {
         });
         // Subscribe to the double-click node payload
         this.visualiserGraphService.dblClickNodePayload.subscribe((dblClickNodePayload) => {
-            this.selectedNodeId = dblClickNodePayload[0].id;
+            this.selectedNodeId = dblClickNodePayload[0]?.id ?? null;
             if (!this.readOnly) {
                 this.handleEditNodesEvent(true);
             }
@@ -2279,7 +2340,11 @@ class VisualiserGraphComponent {
         this.updateWidth();
     }
     updateWidth() {
-        this.width = document.getElementById('pageId').offsetWidth;
+        const page = document.getElementById('pageId');
+        if (!page) {
+            throw new Error('The graph page element is unavailable.');
+        }
+        this.width = page.offsetWidth;
     }
     async visualiserContextMenus(event) {
         if (this.readOnly) {
@@ -2292,16 +2357,22 @@ class VisualiserGraphComponent {
         let contextMenu;
         let item;
         const targetEl = event.target;
+        if (!(targetEl instanceof Element)) {
+            return;
+        }
         const localName = targetEl.localName;
-        const parentNodeId = targetEl.parentNode.id;
-        const data = targetEl.parentNode.__data__;
-        this.selectedNodeId = targetEl.id || (data && data.id);
-        if (this.selectedNodesArray?.length === 2) {
+        const parentElement = targetEl.parentElement;
+        const parentNodeId = parentElement?.id ?? '';
+        const data = parentElement?.__data__;
+        this.selectedNodeId = targetEl.id || data?.id || null;
+        let selectedNodesContext;
+        if (this.selectedNodesArray.length === 2) {
             contextMenu = this.contextMenu.createEditLinkContextMenu;
-            item = {
+            selectedNodesContext = {
                 graphData: this.savedGraphData,
                 selectedNodes: this.selectedNodesArray
             };
+            item = selectedNodesContext;
         }
         else {
             if (localName === 'text' || localName === 'image' || parentNodeId === 'nodeText') {
@@ -2326,9 +2397,12 @@ class VisualiserGraphComponent {
         event.preventDefault();
         // Update context menu items based on data from Dexie
         const updatedData = await this.dexieService.getGraphData(this.dataId);
-        if (this.selectedNodesArray?.length === 2) {
-            item.graphData = updatedData;
+        if (selectedNodesContext) {
+            selectedNodesContext.graphData = updatedData;
         }
+    }
+    dismissContextMenu(event) {
+        this.contextMenuService.closeAllContextMenus({ eventType: 'cancel', event });
     }
     findCreateNodesEvent(action) {
         if (action === 'findNodes') {
@@ -2359,6 +2433,10 @@ class VisualiserGraphComponent {
                 this.visualiserGraphService.saveGraphData.subscribe((saveGraphData) => {
                     this.saveGraphData = saveGraphData;
                 });
+                if (!this.saveGraphData) {
+                    console.error('Graph data is unavailable to save.');
+                    return;
+                }
                 this.saveGraphDataEvent.emit(this.saveGraphData);
                 this.disableButtons(true);
                 this.data = this.saveGraphData;
@@ -2422,67 +2500,71 @@ class VisualiserGraphComponent {
             return;
         }
         const { payload, source } = linkData;
-        // Ensure that exactly two nodes are selected
-        if (this.selectedNodesArray.length === 2) {
-            // Make sure that the source is always the smaller ID
-            this.selectedNodesArray = this.selectedNodesArray.sort((a, b) => Number(a.id) - Number(b.id));
-            const sourceNode = this.selectedNodesArray[0];
-            const targetNode = this.selectedNodesArray[1];
-            // Retrieve the saved graph data from Dexie
-            const data = await this.dexieService.getGraphData(this.dataId);
-            // Find the next available labelIndex
-            const allIndexes = data.links.reduce((acc, link) => {
-                return acc.concat(link.relationships.map(rel => rel.labelIndex));
-            }, []);
-            let nextIndex = Math.max(...allIndexes, 0) + 1;
-            // Map over the labels and linkIcon values, assuming each label has a corresponding linkIcon
-            const relationships = payload.label.map((item) => ({
-                labelIndex: item.labelIndex !== undefined ? item.labelIndex : nextIndex++,
-                label: item.label,
-                source: sourceNode.id,
-                target: targetNode.id,
-                linkIcon: item.linkIcon
-            }));
-            const newLink = {
-                source: sourceNode.id,
-                target: targetNode.id,
-                lineStyle: payload.lineStyle,
-                sourceArrow: payload.sourceArrow,
-                targetArrow: payload.targetArrow,
-                linkId: `${sourceNode.id}_${targetNode.id}`,
-                relationships,
-            };
-            const isEditing = source === 'editLinkModal';
-            Swal.fire({
-                title: isEditing ? "Editing link" : "Creating link",
-                text: "You won't be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#3085d6",
-                cancelButtonColor: "#d33",
-                confirmButtonText: isEditing ? "Update link" : "Create link",
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const existingLinkIndex = data.links.findIndex(link => link.linkId === `${sourceNode.id}_${targetNode.id}` || link.linkId === `${targetNode.id}_${sourceNode.id}`);
-                    if (existingLinkIndex !== -1) {
-                        data.links[existingLinkIndex] = newLink;
-                    }
-                    else {
-                        data.links.push(newLink);
-                    }
-                    this.data = data;
-                    this.saveGraphDataEvent.emit(data);
-                    Swal.fire({
-                        title: isEditing ? "Link updated" : "Link created",
-                        text: `Your link has been ${isEditing ? "edited" : "created"} and graph saved.`,
-                        icon: "success"
-                    });
+        const data = await this.dexieService.getGraphData(this.dataId);
+        const editLinksData = this.editLinksData;
+        let sourceNode;
+        let targetNode;
+        if (Array.isArray(editLinksData) && editLinksData.length === 2) {
+            // The create-link dialog retains the exact nodes it was opened for.
+            [sourceNode, targetNode] = [...editLinksData].sort((a, b) => Number(a.id) - Number(b.id));
+        }
+        else if (editLinksData && !Array.isArray(editLinksData)) {
+            sourceNode = data.nodes.find(node => node.id === editLinksData.source);
+            targetNode = data.nodes.find(node => node.id === editLinksData.target);
+        }
+        if (!sourceNode || !targetNode) {
+            console.error('Exactly two valid nodes are required to create or edit a link.');
+            return;
+        }
+        // Find the next available labelIndex
+        const allIndexes = data.links.reduce((acc, link) => {
+            return acc.concat(link.relationships.map(rel => rel.labelIndex));
+        }, []);
+        let nextIndex = Math.max(...allIndexes, 0) + 1;
+        // Map over the labels and linkIcon values, assuming each label has a corresponding linkIcon
+        const relationships = payload.label.map((item) => ({
+            labelIndex: item.labelIndex !== undefined ? item.labelIndex : nextIndex++,
+            label: item.label,
+            source: sourceNode.id,
+            target: targetNode.id,
+            linkIcon: item.linkIcon
+        }));
+        const newLink = {
+            source: sourceNode.id,
+            target: targetNode.id,
+            lineStyle: payload.lineStyle,
+            sourceArrow: payload.sourceArrow,
+            targetArrow: payload.targetArrow,
+            linkId: `${sourceNode.id}_${targetNode.id}`,
+            relationships,
+        };
+        const isEditing = source === 'editLinkModal';
+        Swal.fire({
+            title: isEditing ? "Editing link" : "Creating link",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: isEditing ? "Update link" : "Create link",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const existingLinkIndex = data.links.findIndex(link => link.linkId === `${sourceNode.id}_${targetNode.id}` || link.linkId === `${targetNode.id}_${sourceNode.id}`);
+                if (existingLinkIndex !== -1) {
+                    data.links[existingLinkIndex] = newLink;
                 }
-            });
-        }
-        else {
-            console.error('Please select exactly two nodes to create a link.');
-        }
+                else {
+                    data.links.push(newLink);
+                }
+                this.data = data;
+                this.saveGraphDataEvent.emit(data);
+                Swal.fire({
+                    title: isEditing ? "Link updated" : "Link created",
+                    text: `Your link has been ${isEditing ? "edited" : "created"} and graph saved.`,
+                    icon: "success"
+                });
+            }
+        });
     }
     async onDeleteNode() {
         if (!this.savedGraphData) {
@@ -2549,7 +2631,20 @@ class VisualiserGraphComponent {
             console.error('savedGraphData is not set');
             return;
         }
-        const inputValue = this.selectedLinkArray[0].label;
+        const selectedLink = this.selectedLinkArray[0];
+        if (!selectedLink) {
+            console.error('Selected link data is unavailable.');
+            return;
+        }
+        const inputValue = Array.isArray(selectedLink.label)
+            ? selectedLink.label.join(', ')
+            : selectedLink.label ?? '';
+        const sourceId = typeof selectedLink.source === 'string'
+            ? selectedLink.source
+            : selectedLink.source.id;
+        const targetId = typeof selectedLink.target === 'string'
+            ? selectedLink.target
+            : selectedLink.target.id;
         Swal.fire({
             title: "Editing a link label will save graph data, are you sure?",
             input: "text",
@@ -2562,16 +2657,19 @@ class VisualiserGraphComponent {
             confirmButtonText: "Update link label"
         }).then(async (result) => {
             if (result.isConfirmed) {
-                // Update the label property with the result
-                this.selectedLinkArray[0].label = result;
+                if (typeof result.value !== 'string') {
+                    console.error('The updated link label is invalid.');
+                    return;
+                }
+                selectedLink.label = result.value;
                 // Retrieve the saved graph data from Dexie
                 const data = await this.dexieService.getGraphData(this.dataId);
                 // Find the link in the data using source and target IDs
-                const link = data.links.find(link => (link.source === this.selectedLinkArray[0].source.id && link.target === this.selectedLinkArray[0].target.id) ||
-                    (link.source === this.selectedLinkArray[0].target.id && link.target === this.selectedLinkArray[0].source.id));
+                const link = data.links.find(link => (link.source === sourceId && link.target === targetId) ||
+                    (link.source === targetId && link.target === sourceId));
                 if (link) {
                     // Find the relationship with the same labelIndex
-                    const relationship = link.relationships.find(rel => rel.labelIndex === this.selectedLinkArray[0].labelIndex);
+                    const relationship = link.relationships.find(rel => rel.labelIndex === selectedLink.labelIndex);
                     if (relationship) {
                         // Update the label in the matched object
                         relationship.label = result.value;
@@ -2593,7 +2691,7 @@ class VisualiserGraphComponent {
     handleEditLinksEvent(event) {
         if (event.open) {
             this.editLinksData = { ...event.data, dataId: this.dataId };
-            this.modalsComponent.openModal(this.modalsComponent.editLinksModal);
+            this.modalsComponent.openModal(this.modalsComponent.editLinksModal, this.editLinksData);
         }
     }
     handleCreateLinksEvent(event) {
@@ -2601,7 +2699,7 @@ class VisualiserGraphComponent {
             // Make sure that the source is always the smaller ID
             const sortedData = event.data.sort((a, b) => Number(a.id) - Number(b.id));
             this.editLinksData = Object.assign(sortedData, { dataId: this.dataId });
-            this.modalsComponent.openModal(this.modalsComponent.createLinkModal);
+            this.modalsComponent.openModal(this.modalsComponent.createLinkModal, this.editLinksData);
         }
     }
     async handleEditNodesEvent(event) {
@@ -2638,6 +2736,10 @@ class VisualiserGraphComponent {
     enableButtons() {
         const saveBtn = document.getElementById('save_graph');
         const resetBtn = document.getElementById('reset_graph');
+        if (!saveBtn || !resetBtn) {
+            console.error('Graph action buttons are unavailable.');
+            return;
+        }
         saveBtn.removeAttribute('disabled');
         resetBtn.removeAttribute('disabled');
     }
@@ -2646,6 +2748,10 @@ class VisualiserGraphComponent {
     }
     registerDragElement() {
         const elmnt = document.getElementById('draggable');
+        if (!elmnt) {
+            console.error('Draggable graph controls are unavailable.');
+            return;
+        }
         let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
         const dragMouseDown = (e) => {
             // Prevent any default behavior
@@ -2680,9 +2786,10 @@ class VisualiserGraphComponent {
             document.onmouseup = null;
             document.onmousemove = null;
         };
-        if (document.getElementById(elmnt.id + 'Handle')) {
+        const handle = document.getElementById(`${elmnt.id}Handle`);
+        if (handle) {
             /* if present, the header is where you move the DIV from:*/
-            document.getElementById(elmnt.id + 'Handle').onmousedown = dragMouseDown;
+            handle.onmousedown = dragMouseDown;
         }
         else {
             /* otherwise, move the DIV from anywhere inside the DIV:*/
@@ -2699,11 +2806,11 @@ class VisualiserGraphComponent {
         }
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "17.3.12", ngImport: i0, type: VisualiserGraphComponent, deps: [{ token: VisualiserGraphService }, { token: i2.ContextMenuService }, { token: DagreNodesOnlyLayout }, { token: DexieService }], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "17.3.12", type: VisualiserGraphComponent, selector: "visualiser-graph", inputs: { readOnly: "readOnly", zoom: "zoom", controls: "controls", zoomToFit: "zoomToFit", data: "data" }, outputs: { saveGraphDataEvent: "saveGraphDataEvent" }, viewQueries: [{ propertyName: "graphElement", first: true, predicate: ["svgId"], descendants: true }, { propertyName: "contextMenu", first: true, predicate: ContextMenusComponent, descendants: true }, { propertyName: "modalsComponent", first: true, predicate: ModalsComponent, descendants: true }], ngImport: i0, template: "<div class=\"page\" id=\"pageId\" (window:resize)=\"onResize()\">\n  <div id=\"draggable\" class=\"buttonBar\" [style.right]=\"buttonBarRightPosition\">\n    <div *ngIf=\"controls\">\n      <div class=\"d-flex justify-content-end\">\n        <div class=\"btn-group\" role=\"group\" aria-label=\"Controls\">\n          <button type=\"button\" id=\"draggableHandle\" class=\"btn btn-light\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Move toolbar\">\n            <i class=\"bi bi-grip-vertical\"></i>\n          </button>\n\n          <button type=\"button\" id=\"dagre_layout\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Dagre layout\" (click)=\"applyLayout()\">\n            <i class=\"bi bi-diagram-3\"></i>\n          </button>\n          <button type=\"button\" id=\"save_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Save data\" (click)=\"onConfirmSave()\">\n            <i class=\"bi bi-save\"></i>\n          </button>\n          <button type=\"button\" id=\"reset_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Reset data\" (click)=\"resetGraph()\">\n            <i class=\"bi bi-skip-backward\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom in\" id=\"zoom_in\">\n            <i class=\"bi bi-zoom-in\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom out\" id=\"zoom_out\">\n            <i class=\"bi bi-zoom-out\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom reset\" id=\"zoom_reset\" disabled=\"true\">\n            <i class=\"bi bi-arrow-counterclockwise\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom to fit\" id=\"zoom_to_fit\">\n            <i class=\"bi bi-arrows-fullscreen\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Select all\" id=\"select_all\">\n            <i class=\"bi bi-grid-fill\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Invert selection\" id=\"toggle_selection\">\n            <i class=\"bi bi-ui-checks-grid\"></i>\n          </button>\n          <button type=\"button\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Toggle search\" id=\"toggle_search\"\n            [ngClass]=\"{'searchButtonActive': showSearch, 'searchButtonInactive': !showSearch}\"\n            (click)=\"toggleSearch()\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n      </div>\n      <div class=\"search float-right input-group mt-3 pr-0\" [hidden]=\"!showSearch\">\n        <div class=\"input-group-prepend\">\n          <button type=\"button\" id=\"prevButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Previous\" disabled>\n            <i class=\"bi bi-arrow-left-square\"></i>\n          </button>\n          <button type=\"button\" id=\"nextButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Next\" disabled>\n            <i class=\"bi bi-arrow-right-square\"></i>\n          </button>\n        </div>\n        <input type=\"text\" id=\"searchInput\" class=\"form-control\" placeholder=\"Search\" aria-label=\"Search\"\n          aria-describedby=\"search\" />\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"searchButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Search\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"clearButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Clear\" disabled>\n            clear\n          </button>\n        </div>\n      </div>\n    </div>\n    <div [hidden]=\"!showSearch\" id=\"noMatchesText\" class=\"noMatchesText float-right\">No matches found</div>\n  </div>\n  <!-- Zoom indicator-->\n  <div *ngIf=\"zoom\" class=\"zoomIndicator\">\n    <span id=\"zoom_level\"></span>\n  </div>\n\n  <app-context-menus\n  (editNodeContextMenuEvent)=\"handleEditNodesEvent($event)\"\n  (findCreateNodesContextMenuEvent)=\"findCreateNodesEvent($event)\"\n  (createLinkContextMenuEvent)=\"handleCreateLinksEvent($event)\"\n  (editLinkLabelContextMenuEvent)=\"onEditLinkLabel()\"\n  (editLinksContextMenuEvent)=\"handleEditLinksEvent($event)\">\n  </app-context-menus>\n\n  <app-modals\n  [editNodeData]=\"editNodeData\"\n  [editLinksData]=\"editLinksData\"\n  (createEditLinkEvent)=\"onCreateEditLink($event)\"\n  (createEditNodeEvent)=\"onCreateEditNode($event)\"\n  (deleteLinkEvent)=\"onDeleteLink($event)\"\n  (deleteNodeEvent)=\"onDeleteNode()\">\n  </app-modals>\n\n  <svg #svgId [attr.width]=\"width\" height=\"780\" (contextmenu)=\"visualiserContextMenus($event)\"></svg>\n</div>", styles: ["@import\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css\";@import\"https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css\";@import\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css\";#zoom_level{position:relative;background-color:#000c;color:#fff;padding:5px;border-radius:5px;opacity:0;transition:opacity 1s ease-in-out}.buttonBar{position:absolute;padding:10px}.zoomIndicator{position:absolute;left:0;padding:10px}.noMatchesText{opacity:0;transition:opacity .5s;color:red}.noMatchesText.show{opacity:1}@keyframes floatInFromTop{0%{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}.input-group{animation-name:floatInFromTop;animation-duration:.3s;animation-fill-mode:forwards;position:relative;width:407px}.searchButtonActive{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonActive:focus,.searchButtonActive:active{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonInactive{opacity:1;outline:none;box-shadow:none;background-color:#6c757d!important;border-color:#6c757d!important}#draggableHandle{cursor:move}@media (max-width: 768px){.buttonBar{flex-direction:column;align-items:flex-start}.btn-group{flex-direction:column}.btn-group .btn{width:100%;margin-bottom:5px}}\n"], dependencies: [{ kind: "directive", type: i4.NgClass, selector: "[ngClass]", inputs: ["class", "ngClass"] }, { kind: "directive", type: i4.NgIf, selector: "[ngIf]", inputs: ["ngIf", "ngIfThen", "ngIfElse"] }, { kind: "component", type: ContextMenusComponent, selector: "app-context-menus", outputs: ["editNodeContextMenuEvent", "findCreateNodesContextMenuEvent", "createLinkContextMenuEvent", "editLinkLabelContextMenuEvent", "editLinksContextMenuEvent"] }, { kind: "component", type: ModalsComponent, selector: "app-modals", inputs: ["editNodeData", "editLinksData"], outputs: ["closeModalEvent", "createEditLinkEvent", "createEditNodeEvent", "deleteLinkEvent", "deleteNodeEvent"] }] });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "17.3.12", type: VisualiserGraphComponent, selector: "visualiser-graph", inputs: { readOnly: "readOnly", zoom: "zoom", controls: "controls", zoomToFit: "zoomToFit", data: "data" }, outputs: { saveGraphDataEvent: "saveGraphDataEvent" }, viewQueries: [{ propertyName: "graphElement", first: true, predicate: ["svgId"], descendants: true }, { propertyName: "contextMenu", first: true, predicate: ContextMenusComponent, descendants: true }, { propertyName: "modalsComponent", first: true, predicate: ModalsComponent, descendants: true }], ngImport: i0, template: "<div class=\"page\" id=\"pageId\" (window:resize)=\"onResize()\">\n  <div id=\"draggable\" class=\"buttonBar\" [style.right]=\"buttonBarRightPosition\">\n    <div *ngIf=\"controls\">\n      <div class=\"d-flex justify-content-end\">\n        <div class=\"btn-group\" role=\"group\" aria-label=\"Controls\">\n          <button type=\"button\" id=\"draggableHandle\" class=\"btn btn-light\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Move toolbar\">\n            <i class=\"bi bi-grip-vertical\"></i>\n          </button>\n\n          <button type=\"button\" id=\"dagre_layout\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Dagre layout\" (click)=\"applyLayout()\">\n            <i class=\"bi bi-diagram-3\"></i>\n          </button>\n          <button type=\"button\" id=\"save_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Save data\" (click)=\"onConfirmSave()\">\n            <i class=\"bi bi-save\"></i>\n          </button>\n          <button type=\"button\" id=\"reset_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Reset data\" (click)=\"resetGraph()\">\n            <i class=\"bi bi-skip-backward\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom in\" id=\"zoom_in\">\n            <i class=\"bi bi-zoom-in\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom out\" id=\"zoom_out\">\n            <i class=\"bi bi-zoom-out\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom reset\" id=\"zoom_reset\" disabled=\"true\">\n            <i class=\"bi bi-arrow-counterclockwise\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom to fit\" id=\"zoom_to_fit\">\n            <i class=\"bi bi-arrows-fullscreen\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Select all\" id=\"select_all\">\n            <i class=\"bi bi-grid-fill\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Invert selection\" id=\"toggle_selection\">\n            <i class=\"bi bi-ui-checks-grid\"></i>\n          </button>\n          <button type=\"button\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Toggle search\" id=\"toggle_search\"\n            [ngClass]=\"{'searchButtonActive': showSearch, 'searchButtonInactive': !showSearch}\"\n            (click)=\"toggleSearch()\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n      </div>\n      <div class=\"search float-right input-group mt-3 pr-0\" [hidden]=\"!showSearch\">\n        <div class=\"input-group-prepend\">\n          <button type=\"button\" id=\"prevButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Previous\" disabled>\n            <i class=\"bi bi-arrow-left-square\"></i>\n          </button>\n          <button type=\"button\" id=\"nextButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Next\" disabled>\n            <i class=\"bi bi-arrow-right-square\"></i>\n          </button>\n        </div>\n        <input type=\"text\" id=\"searchInput\" class=\"form-control\" placeholder=\"Search\" aria-label=\"Search\"\n          aria-describedby=\"search\" />\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"searchButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Search\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"clearButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Clear\" disabled>\n            clear\n          </button>\n        </div>\n      </div>\n    </div>\n    <div [hidden]=\"!showSearch\" id=\"noMatchesText\" class=\"noMatchesText float-right\">No matches found</div>\n  </div>\n  <!-- Zoom indicator-->\n  <div *ngIf=\"zoom\" class=\"zoomIndicator\">\n    <span id=\"zoom_level\"></span>\n  </div>\n\n  <app-context-menus\n  (editNodeContextMenuEvent)=\"handleEditNodesEvent($event)\"\n  (findCreateNodesContextMenuEvent)=\"findCreateNodesEvent($event)\"\n  (createLinkContextMenuEvent)=\"handleCreateLinksEvent($event)\"\n  (editLinkLabelContextMenuEvent)=\"onEditLinkLabel()\"\n  (editLinksContextMenuEvent)=\"handleEditLinksEvent($event)\">\n  </app-context-menus>\n\n  <app-modals\n  [editNodeData]=\"editNodeData\"\n  [editLinksData]=\"editLinksData\"\n  (createEditLinkEvent)=\"onCreateEditLink($event)\"\n  (createEditNodeEvent)=\"onCreateEditNode($event)\"\n  (deleteLinkEvent)=\"onDeleteLink($event)\"\n  (deleteNodeEvent)=\"onDeleteNode()\">\n  </app-modals>\n\n  <svg #svgId [attr.width]=\"width\" height=\"780\" (click)=\"dismissContextMenu($event)\" (contextmenu)=\"visualiserContextMenus($event)\"></svg>\n</div>", styles: ["@import\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css\";@import\"https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css\";@import\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css\";#zoom_level{position:relative;background-color:#000c;color:#fff;padding:5px;border-radius:5px;opacity:0;transition:opacity 1s ease-in-out}.buttonBar{position:absolute;padding:10px}.zoomIndicator{position:absolute;left:0;padding:10px}.noMatchesText{opacity:0;transition:opacity .5s;color:red}.noMatchesText.show{opacity:1}@keyframes floatInFromTop{0%{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}.input-group{animation-name:floatInFromTop;animation-duration:.3s;animation-fill-mode:forwards;position:relative;width:407px}.searchButtonActive{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonActive:focus,.searchButtonActive:active{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonInactive{opacity:1;outline:none;box-shadow:none;background-color:#6c757d!important;border-color:#6c757d!important}#draggableHandle{cursor:move}@media (max-width: 768px){.buttonBar{flex-direction:column;align-items:flex-start}.btn-group{flex-direction:column}.btn-group .btn{width:100%;margin-bottom:5px}}\n"], dependencies: [{ kind: "directive", type: i4.NgClass, selector: "[ngClass]", inputs: ["class", "ngClass"] }, { kind: "directive", type: i4.NgIf, selector: "[ngIf]", inputs: ["ngIf", "ngIfThen", "ngIfElse"] }, { kind: "component", type: ContextMenusComponent, selector: "app-context-menus", outputs: ["editNodeContextMenuEvent", "findCreateNodesContextMenuEvent", "createLinkContextMenuEvent", "editLinkLabelContextMenuEvent", "editLinksContextMenuEvent"] }, { kind: "component", type: ModalsComponent, selector: "app-modals", inputs: ["editNodeData", "editLinksData"], outputs: ["closeModalEvent", "createEditLinkEvent", "createEditNodeEvent", "deleteLinkEvent", "deleteNodeEvent"] }] });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "17.3.12", ngImport: i0, type: VisualiserGraphComponent, decorators: [{
             type: Component,
-            args: [{ selector: 'visualiser-graph', template: "<div class=\"page\" id=\"pageId\" (window:resize)=\"onResize()\">\n  <div id=\"draggable\" class=\"buttonBar\" [style.right]=\"buttonBarRightPosition\">\n    <div *ngIf=\"controls\">\n      <div class=\"d-flex justify-content-end\">\n        <div class=\"btn-group\" role=\"group\" aria-label=\"Controls\">\n          <button type=\"button\" id=\"draggableHandle\" class=\"btn btn-light\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Move toolbar\">\n            <i class=\"bi bi-grip-vertical\"></i>\n          </button>\n\n          <button type=\"button\" id=\"dagre_layout\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Dagre layout\" (click)=\"applyLayout()\">\n            <i class=\"bi bi-diagram-3\"></i>\n          </button>\n          <button type=\"button\" id=\"save_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Save data\" (click)=\"onConfirmSave()\">\n            <i class=\"bi bi-save\"></i>\n          </button>\n          <button type=\"button\" id=\"reset_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Reset data\" (click)=\"resetGraph()\">\n            <i class=\"bi bi-skip-backward\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom in\" id=\"zoom_in\">\n            <i class=\"bi bi-zoom-in\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom out\" id=\"zoom_out\">\n            <i class=\"bi bi-zoom-out\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom reset\" id=\"zoom_reset\" disabled=\"true\">\n            <i class=\"bi bi-arrow-counterclockwise\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom to fit\" id=\"zoom_to_fit\">\n            <i class=\"bi bi-arrows-fullscreen\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Select all\" id=\"select_all\">\n            <i class=\"bi bi-grid-fill\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Invert selection\" id=\"toggle_selection\">\n            <i class=\"bi bi-ui-checks-grid\"></i>\n          </button>\n          <button type=\"button\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Toggle search\" id=\"toggle_search\"\n            [ngClass]=\"{'searchButtonActive': showSearch, 'searchButtonInactive': !showSearch}\"\n            (click)=\"toggleSearch()\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n      </div>\n      <div class=\"search float-right input-group mt-3 pr-0\" [hidden]=\"!showSearch\">\n        <div class=\"input-group-prepend\">\n          <button type=\"button\" id=\"prevButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Previous\" disabled>\n            <i class=\"bi bi-arrow-left-square\"></i>\n          </button>\n          <button type=\"button\" id=\"nextButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Next\" disabled>\n            <i class=\"bi bi-arrow-right-square\"></i>\n          </button>\n        </div>\n        <input type=\"text\" id=\"searchInput\" class=\"form-control\" placeholder=\"Search\" aria-label=\"Search\"\n          aria-describedby=\"search\" />\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"searchButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Search\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"clearButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Clear\" disabled>\n            clear\n          </button>\n        </div>\n      </div>\n    </div>\n    <div [hidden]=\"!showSearch\" id=\"noMatchesText\" class=\"noMatchesText float-right\">No matches found</div>\n  </div>\n  <!-- Zoom indicator-->\n  <div *ngIf=\"zoom\" class=\"zoomIndicator\">\n    <span id=\"zoom_level\"></span>\n  </div>\n\n  <app-context-menus\n  (editNodeContextMenuEvent)=\"handleEditNodesEvent($event)\"\n  (findCreateNodesContextMenuEvent)=\"findCreateNodesEvent($event)\"\n  (createLinkContextMenuEvent)=\"handleCreateLinksEvent($event)\"\n  (editLinkLabelContextMenuEvent)=\"onEditLinkLabel()\"\n  (editLinksContextMenuEvent)=\"handleEditLinksEvent($event)\">\n  </app-context-menus>\n\n  <app-modals\n  [editNodeData]=\"editNodeData\"\n  [editLinksData]=\"editLinksData\"\n  (createEditLinkEvent)=\"onCreateEditLink($event)\"\n  (createEditNodeEvent)=\"onCreateEditNode($event)\"\n  (deleteLinkEvent)=\"onDeleteLink($event)\"\n  (deleteNodeEvent)=\"onDeleteNode()\">\n  </app-modals>\n\n  <svg #svgId [attr.width]=\"width\" height=\"780\" (contextmenu)=\"visualiserContextMenus($event)\"></svg>\n</div>", styles: ["@import\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css\";@import\"https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css\";@import\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css\";#zoom_level{position:relative;background-color:#000c;color:#fff;padding:5px;border-radius:5px;opacity:0;transition:opacity 1s ease-in-out}.buttonBar{position:absolute;padding:10px}.zoomIndicator{position:absolute;left:0;padding:10px}.noMatchesText{opacity:0;transition:opacity .5s;color:red}.noMatchesText.show{opacity:1}@keyframes floatInFromTop{0%{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}.input-group{animation-name:floatInFromTop;animation-duration:.3s;animation-fill-mode:forwards;position:relative;width:407px}.searchButtonActive{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonActive:focus,.searchButtonActive:active{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonInactive{opacity:1;outline:none;box-shadow:none;background-color:#6c757d!important;border-color:#6c757d!important}#draggableHandle{cursor:move}@media (max-width: 768px){.buttonBar{flex-direction:column;align-items:flex-start}.btn-group{flex-direction:column}.btn-group .btn{width:100%;margin-bottom:5px}}\n"] }]
+            args: [{ selector: 'visualiser-graph', template: "<div class=\"page\" id=\"pageId\" (window:resize)=\"onResize()\">\n  <div id=\"draggable\" class=\"buttonBar\" [style.right]=\"buttonBarRightPosition\">\n    <div *ngIf=\"controls\">\n      <div class=\"d-flex justify-content-end\">\n        <div class=\"btn-group\" role=\"group\" aria-label=\"Controls\">\n          <button type=\"button\" id=\"draggableHandle\" class=\"btn btn-light\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Move toolbar\">\n            <i class=\"bi bi-grip-vertical\"></i>\n          </button>\n\n          <button type=\"button\" id=\"dagre_layout\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Dagre layout\" (click)=\"applyLayout()\">\n            <i class=\"bi bi-diagram-3\"></i>\n          </button>\n          <button type=\"button\" id=\"save_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Save data\" (click)=\"onConfirmSave()\">\n            <i class=\"bi bi-save\"></i>\n          </button>\n          <button type=\"button\" id=\"reset_graph\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Reset data\" (click)=\"resetGraph()\">\n            <i class=\"bi bi-skip-backward\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom in\" id=\"zoom_in\">\n            <i class=\"bi bi-zoom-in\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom out\" id=\"zoom_out\">\n            <i class=\"bi bi-zoom-out\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom reset\" id=\"zoom_reset\" disabled=\"true\">\n            <i class=\"bi bi-arrow-counterclockwise\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Zoom to fit\" id=\"zoom_to_fit\">\n            <i class=\"bi bi-arrows-fullscreen\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Select all\" id=\"select_all\">\n            <i class=\"bi bi-grid-fill\"></i>\n          </button>\n          <button type=\"button\" *ngIf=\"zoom\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Invert selection\" id=\"toggle_selection\">\n            <i class=\"bi bi-ui-checks-grid\"></i>\n          </button>\n          <button type=\"button\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Toggle search\" id=\"toggle_search\"\n            [ngClass]=\"{'searchButtonActive': showSearch, 'searchButtonInactive': !showSearch}\"\n            (click)=\"toggleSearch()\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n      </div>\n      <div class=\"search float-right input-group mt-3 pr-0\" [hidden]=\"!showSearch\">\n        <div class=\"input-group-prepend\">\n          <button type=\"button\" id=\"prevButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Previous\" disabled>\n            <i class=\"bi bi-arrow-left-square\"></i>\n          </button>\n          <button type=\"button\" id=\"nextButton\" class=\"btn btn-secondary\" data-toggle=\"tooltip\" data-placement=\"top\"\n            title=\"Next\" disabled>\n            <i class=\"bi bi-arrow-right-square\"></i>\n          </button>\n        </div>\n        <input type=\"text\" id=\"searchInput\" class=\"form-control\" placeholder=\"Search\" aria-label=\"Search\"\n          aria-describedby=\"search\" />\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"searchButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Search\">\n            <i class=\"bi bi-search\"></i>\n          </button>\n        </div>\n        <div class=\"input-group-append\">\n          <button class=\"btn btn-outline-secondary\" type=\"button\" id=\"clearButton\" data-toggle=\"tooltip\"\n            data-placement=\"top\" title=\"Clear\" disabled>\n            clear\n          </button>\n        </div>\n      </div>\n    </div>\n    <div [hidden]=\"!showSearch\" id=\"noMatchesText\" class=\"noMatchesText float-right\">No matches found</div>\n  </div>\n  <!-- Zoom indicator-->\n  <div *ngIf=\"zoom\" class=\"zoomIndicator\">\n    <span id=\"zoom_level\"></span>\n  </div>\n\n  <app-context-menus\n  (editNodeContextMenuEvent)=\"handleEditNodesEvent($event)\"\n  (findCreateNodesContextMenuEvent)=\"findCreateNodesEvent($event)\"\n  (createLinkContextMenuEvent)=\"handleCreateLinksEvent($event)\"\n  (editLinkLabelContextMenuEvent)=\"onEditLinkLabel()\"\n  (editLinksContextMenuEvent)=\"handleEditLinksEvent($event)\">\n  </app-context-menus>\n\n  <app-modals\n  [editNodeData]=\"editNodeData\"\n  [editLinksData]=\"editLinksData\"\n  (createEditLinkEvent)=\"onCreateEditLink($event)\"\n  (createEditNodeEvent)=\"onCreateEditNode($event)\"\n  (deleteLinkEvent)=\"onDeleteLink($event)\"\n  (deleteNodeEvent)=\"onDeleteNode()\">\n  </app-modals>\n\n  <svg #svgId [attr.width]=\"width\" height=\"780\" (click)=\"dismissContextMenu($event)\" (contextmenu)=\"visualiserContextMenus($event)\"></svg>\n</div>", styles: ["@import\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css\";@import\"https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css\";@import\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css\";#zoom_level{position:relative;background-color:#000c;color:#fff;padding:5px;border-radius:5px;opacity:0;transition:opacity 1s ease-in-out}.buttonBar{position:absolute;padding:10px}.zoomIndicator{position:absolute;left:0;padding:10px}.noMatchesText{opacity:0;transition:opacity .5s;color:red}.noMatchesText.show{opacity:1}@keyframes floatInFromTop{0%{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}.input-group{animation-name:floatInFromTop;animation-duration:.3s;animation-fill-mode:forwards;position:relative;width:407px}.searchButtonActive{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonActive:focus,.searchButtonActive:active{outline:none;-webkit-box-shadow:inset 0px 0px 5px #323232;-moz-box-shadow:inset 0px 0px 5px #323232;box-shadow:inset 0 0 5px #323232}.searchButtonInactive{opacity:1;outline:none;box-shadow:none;background-color:#6c757d!important;border-color:#6c757d!important}#draggableHandle{cursor:move}@media (max-width: 768px){.buttonBar{flex-direction:column;align-items:flex-start}.btn-group{flex-direction:column}.btn-group .btn{width:100%;margin-bottom:5px}}\n"] }]
         }], ctorParameters: () => [{ type: VisualiserGraphService }, { type: i2.ContextMenuService }, { type: DagreNodesOnlyLayout }, { type: DexieService }], propDecorators: { graphElement: [{
                 type: ViewChild,
                 args: ['svgId']

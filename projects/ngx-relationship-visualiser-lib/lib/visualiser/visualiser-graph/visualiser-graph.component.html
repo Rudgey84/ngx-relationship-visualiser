@@ -103,5 +103,5 @@
   (deleteNodeEvent)="onDeleteNode()">
   </app-modals>
 
-  <svg #svgId [attr.width]="width" height="780" (contextmenu)="visualiserContextMenus($event)"></svg>
+  <svg #svgId [attr.width]="width" height="780" (click)="dismissContextMenu($event)" (contextmenu)="visualiserContextMenus($event)"></svg>
 </div>

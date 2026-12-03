@@ -7,7 +7,6 @@ import {
   EventEmitter,
   OnInit,
   AfterViewInit,
-  TemplateRef
 } from '@angular/core';
 import { VisualiserGraphService } from '../services/visualiser-graph.service';
 import { DagreNodesOnlyLayout } from '../services/dagre-layout.service';
@@ -15,8 +14,16 @@ import { ContextMenuService } from '@kreash/ngx-contextmenu';
 import { ContextMenusComponent } from '../context-menus/context-menus.component';
 import { Data, EditLinksData, Link, Node, Relationship } from '../../models/data.interface';
 import { ModalsComponent } from '../modals/modals.component';
+import { EditLinkFormData } from '../modals/modals.component';
 import { DexieService } from '../../db/graphDatabase';
 import Swal from 'sweetalert2'
+
+interface SelectedVisualiserLink {
+  label?: string | string[];
+  labelIndex?: number;
+  source: string | Node;
+  target: string | Node;
+}
 
 @Component({
   selector: 'visualiser-graph',
@@ -24,26 +31,26 @@ import Swal from 'sweetalert2'
   styleUrls: ["./visualiser-graph.component.scss"],
 })
 export class VisualiserGraphComponent implements OnInit, AfterViewInit {
-  @ViewChild('svgId') graphElement: ElementRef;
-  @ViewChild(ContextMenusComponent) public contextMenu: ContextMenusComponent;
+  @ViewChild('svgId') graphElement!: ElementRef<SVGSVGElement>;
+  @ViewChild(ContextMenusComponent) public contextMenu!: ContextMenusComponent;
   @Output() saveGraphDataEvent = new EventEmitter<Data>();
-  public selectedNodesArray;
-  public selectedNodeId;
-  public selectedLinkArray;
-  public saveGraphData;
-  public width;
+  public selectedNodesArray: Node[] = [];
+  public selectedNodeId: string | null = null;
+  public selectedLinkArray: SelectedVisualiserLink[] = [];
+  public saveGraphData: Data | null = null;
+  public width = 0;
   public showSearch: boolean = false;
-  public savedGraphData: Data;
-  public dataId: string;
+  public savedGraphData: Data | null = null;
+  public dataId = '';
   public showConfirmation: boolean = false;
-  public buttonBarRightPosition: string;
+  public buttonBarRightPosition: string | null = '0';
   public editLinksData: EditLinksData | null = null;
   public editNodeData: Node | null = null;
   @Input() readOnly: boolean = false;
   @Input() zoom: boolean = true;
   @Input() controls: boolean = true;
   @Input() zoomToFit: boolean = false;
-  @ViewChild(ModalsComponent) public modalsComponent: ModalsComponent;
+  @ViewChild(ModalsComponent) public modalsComponent!: ModalsComponent;
   constructor(
     readonly visualiserGraphService: VisualiserGraphService,
     readonly contextMenuService: ContextMenuService,
@@ -100,7 +107,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     // Subscribe to the double-click node payload
     this.visualiserGraphService.dblClickNodePayload.subscribe(
       (dblClickNodePayload) => {
-        this.selectedNodeId = dblClickNodePayload[0].id;
+        this.selectedNodeId = dblClickNodePayload[0]?.id ?? null;
         if(!this.readOnly) {
         this.handleEditNodesEvent(true);
         }
@@ -145,10 +152,14 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   }
 
   public updateWidth(): void {
-    this.width = document.getElementById('pageId').offsetWidth;
+    const page = document.getElementById('pageId');
+    if (!page) {
+      throw new Error('The graph page element is unavailable.');
+    }
+    this.width = page.offsetWidth;
   }
 
-  public async visualiserContextMenus(event): Promise<void> {
+  public async visualiserContextMenus(event: MouseEvent): Promise<void> {
     if (this.readOnly) {
       return;
     }
@@ -161,17 +172,23 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     let contextMenu;
     let item;
     const targetEl = event.target;
+    if (!(targetEl instanceof Element)) {
+      return;
+    }
     const localName = targetEl.localName;
-    const parentNodeId = targetEl.parentNode.id;
-    const data = targetEl.parentNode.__data__;
-    this.selectedNodeId = targetEl.id || (data && data.id);
+    const parentElement = targetEl.parentElement as (Element & { __data__?: Node }) | null;
+    const parentNodeId = parentElement?.id ?? '';
+    const data = parentElement?.__data__;
+    this.selectedNodeId = targetEl.id || data?.id || null;
 
-    if (this.selectedNodesArray?.length === 2) {
+    let selectedNodesContext: { graphData: Data; selectedNodes: Node[] } | undefined;
+    if (this.selectedNodesArray.length === 2) {
       contextMenu = this.contextMenu.createEditLinkContextMenu;
-      item = {
+      selectedNodesContext = {
         graphData: this.savedGraphData,
         selectedNodes: this.selectedNodesArray
       };
+      item = selectedNodesContext;
     } else {
       if (localName === 'text' || localName === 'image' || parentNodeId === 'nodeText') {
         contextMenu = this.contextMenu.editNodeContextMenu;
@@ -196,9 +213,13 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
 
     // Update context menu items based on data from Dexie
     const updatedData = await this.dexieService.getGraphData(this.dataId);
-    if (this.selectedNodesArray?.length === 2) {
-      item.graphData = updatedData;
+    if (selectedNodesContext) {
+      selectedNodesContext.graphData = updatedData;
     }
+  }
+
+  public dismissContextMenu(event: MouseEvent): void {
+    this.contextMenuService.closeAllContextMenus({ eventType: 'cancel', event });
   }
 
   public findCreateNodesEvent(action: string): void {
@@ -233,8 +254,11 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
           this.saveGraphData = saveGraphData;
         });
 
+        if (!this.saveGraphData) {
+          console.error('Graph data is unavailable to save.');
+          return;
+        }
         this.saveGraphDataEvent.emit(this.saveGraphData);
-
         this.disableButtons(true);
         this.data = this.saveGraphData;
 
@@ -247,7 +271,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     });
   }
 
-  public async onCreateEditNode(nodeData: { payload, source: string }): Promise<void> {
+  public async onCreateEditNode(nodeData: { payload: Node; source: string }): Promise<void> {
     if (!this.savedGraphData) {
       console.error('savedGraphData is not set');
       return;
@@ -261,7 +285,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   
     if (existingNodeIndex === -1) {
       // Generate a unique numeric ID for the new node
-      let newId;
+      let newId: number;
       do {
         newId = crypto.getRandomValues(new Uint32Array(1))[0];
       } while (data.nodes.some(node => node.id === newId.toString()));
@@ -301,48 +325,56 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     });
   }
 
-  public async onCreateEditLink(linkData: { payload, source: string }): Promise<void> {
+  public async onCreateEditLink(linkData: { payload: EditLinkFormData; source: string }): Promise<void> {
     if (!this.savedGraphData) {
       console.error('savedGraphData is not set');
       return;
     }
     const { payload, source } = linkData;
-    // Ensure that exactly two nodes are selected
-    if (this.selectedNodesArray.length === 2) {
-      // Make sure that the source is always the smaller ID
-      this.selectedNodesArray = this.selectedNodesArray.sort((a, b) => Number(a.id) - Number(b.id));
-      const sourceNode = this.selectedNodesArray[0];
-      const targetNode = this.selectedNodesArray[1];
+    const data = await this.dexieService.getGraphData(this.dataId);
+    const editLinksData = this.editLinksData;
+    let sourceNode: Node | undefined;
+    let targetNode: Node | undefined;
 
-      // Retrieve the saved graph data from Dexie
-      const data = await this.dexieService.getGraphData(this.dataId);
+    if (Array.isArray(editLinksData) && editLinksData.length === 2) {
+      // The create-link dialog retains the exact nodes it was opened for.
+      [sourceNode, targetNode] = [...editLinksData].sort((a, b) => Number(a.id) - Number(b.id));
+    } else if (editLinksData && !Array.isArray(editLinksData)) {
+      sourceNode = data.nodes.find(node => node.id === editLinksData.source);
+      targetNode = data.nodes.find(node => node.id === editLinksData.target);
+    }
 
-      // Find the next available labelIndex
-      const allIndexes = data.links.reduce((acc, link) => {
-        return acc.concat(link.relationships.map(rel => rel.labelIndex));
-      }, []);
-      let nextIndex = Math.max(...allIndexes, 0) + 1;
+    if (!sourceNode || !targetNode) {
+      console.error('Exactly two valid nodes are required to create or edit a link.');
+      return;
+    }
 
-      // Map over the labels and linkIcon values, assuming each label has a corresponding linkIcon
-      const relationships: Relationship[] = payload.label.map((item) => ({
-        labelIndex: item.labelIndex !== undefined ? item.labelIndex : nextIndex++,
-        label: item.label,
-        source: sourceNode.id,
-        target: targetNode.id,
-        linkIcon: item.linkIcon
-      }));
+    // Find the next available labelIndex
+    const allIndexes = data.links.reduce<number[]>((acc, link) => {
+      return acc.concat(link.relationships.map(rel => rel.labelIndex));
+    }, []);
+    let nextIndex = Math.max(...allIndexes, 0) + 1;
 
-      const newLink: Link = {
-        source: sourceNode.id,
-        target: targetNode.id,
-        lineStyle: payload.lineStyle,
-        sourceArrow: payload.sourceArrow,
-        targetArrow: payload.targetArrow,
-        linkId: `${sourceNode.id}_${targetNode.id}`,
-        relationships,
-      };
-      const isEditing = source === 'editLinkModal';
-      Swal.fire({
+    // Map over the labels and linkIcon values, assuming each label has a corresponding linkIcon
+    const relationships: Relationship[] = payload.label.map((item) => ({
+      labelIndex: item.labelIndex !== undefined ? item.labelIndex : nextIndex++,
+      label: item.label,
+      source: sourceNode.id,
+      target: targetNode.id,
+      linkIcon: item.linkIcon
+    }));
+
+    const newLink: Link = {
+      source: sourceNode.id,
+      target: targetNode.id,
+      lineStyle: payload.lineStyle,
+      sourceArrow: payload.sourceArrow,
+      targetArrow: payload.targetArrow,
+      linkId: `${sourceNode.id}_${targetNode.id}`,
+      relationships,
+    };
+    const isEditing = source === 'editLinkModal';
+    Swal.fire({
         title: isEditing ? "Editing link" : "Creating link",
         text: "You won't be able to revert this!",
         icon: "warning",
@@ -350,7 +382,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
         confirmButtonText: isEditing ? "Update link" : "Create link",
-      }).then((result) => {
+    }).then((result) => {
         if (result.isConfirmed) {
           const existingLinkIndex = data.links.findIndex(link =>
             link.linkId === `${sourceNode.id}_${targetNode.id}` || link.linkId === `${targetNode.id}_${sourceNode.id}`
@@ -370,10 +402,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
             icon: "success"
           });
         }
-      });
-    } else {
-      console.error('Please select exactly two nodes to create a link.');
-    }
+    });
   }
 
   public async onDeleteNode() {
@@ -413,7 +442,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   
   }
 
-  public async onDeleteLink(linkId): Promise<void> {
+  public async onDeleteLink(linkId: string): Promise<void> {
     if (!this.savedGraphData) {
       console.error('savedGraphData is not set');
       return;
@@ -453,7 +482,20 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       console.error('savedGraphData is not set');
       return;
     }
-    const inputValue = this.selectedLinkArray[0].label;
+    const selectedLink = this.selectedLinkArray[0];
+    if (!selectedLink) {
+      console.error('Selected link data is unavailable.');
+      return;
+    }
+    const inputValue = Array.isArray(selectedLink.label)
+      ? selectedLink.label.join(', ')
+      : selectedLink.label ?? '';
+    const sourceId = typeof selectedLink.source === 'string'
+      ? selectedLink.source
+      : selectedLink.source.id;
+    const targetId = typeof selectedLink.target === 'string'
+      ? selectedLink.target
+      : selectedLink.target.id;
     Swal.fire({
       title: "Editing a link label will save graph data, are you sure?",
       input: "text",
@@ -466,21 +508,24 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       confirmButtonText: "Update link label"
     }).then(async (result) => {
       if (result.isConfirmed) {
-          // Update the label property with the result
-          this.selectedLinkArray[0].label = result;
+          if (typeof result.value !== 'string') {
+            console.error('The updated link label is invalid.');
+            return;
+          }
+          selectedLink.label = result.value;
 
           // Retrieve the saved graph data from Dexie
           const data = await this.dexieService.getGraphData(this.dataId);
 
           // Find the link in the data using source and target IDs
           const link = data.links.find(link =>
-            (link.source === this.selectedLinkArray[0].source.id && link.target === this.selectedLinkArray[0].target.id) ||
-            (link.source === this.selectedLinkArray[0].target.id && link.target === this.selectedLinkArray[0].source.id)
+            (link.source === sourceId && link.target === targetId) ||
+            (link.source === targetId && link.target === sourceId)
           );
 
           if (link) {
             // Find the relationship with the same labelIndex
-            const relationship = link.relationships.find(rel => rel.labelIndex === this.selectedLinkArray[0].labelIndex);
+            const relationship = link.relationships.find(rel => rel.labelIndex === selectedLink.labelIndex);
             if (relationship) {
               // Update the label in the matched object
               relationship.label = result.value;
@@ -503,7 +548,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   public handleEditLinksEvent(event: { open: boolean; data: Link }) {
     if (event.open) {
       this.editLinksData = { ...event.data, dataId: this.dataId };
-      this.modalsComponent.openModal(this.modalsComponent.editLinksModal);
+      this.modalsComponent.openModal(this.modalsComponent.editLinksModal, this.editLinksData);
     }
   }
 
@@ -512,11 +557,11 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       // Make sure that the source is always the smaller ID
       const sortedData = event.data.sort((a, b) => Number(a.id) - Number(b.id));
       this.editLinksData = Object.assign(sortedData, { dataId: this.dataId });
-      this.modalsComponent.openModal(this.modalsComponent.createLinkModal);
+      this.modalsComponent.openModal(this.modalsComponent.createLinkModal, this.editLinksData);
     }
   }
 
-  public async handleEditNodesEvent(event) {
+  public async handleEditNodesEvent(event: boolean): Promise<void> {
     if (event) {
       this.modalsComponent.openModal(this.modalsComponent.editNodeModal);
       const data = await this.dexieService.getGraphData(this.dataId);
@@ -567,6 +612,10 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   private enableButtons(): void {
     const saveBtn = document.getElementById('save_graph');
     const resetBtn = document.getElementById('reset_graph');
+    if (!saveBtn || !resetBtn) {
+      console.error('Graph action buttons are unavailable.');
+      return;
+    }
     saveBtn.removeAttribute('disabled');
     resetBtn.removeAttribute('disabled');
   }
@@ -577,6 +626,10 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
 
   private registerDragElement(): void {
     const elmnt = document.getElementById('draggable');
+    if (!elmnt) {
+      console.error('Draggable graph controls are unavailable.');
+      return;
+    }
     let pos1 = 0,
       pos2 = 0,
       pos3 = 0,
@@ -625,17 +678,18 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       document.onmousemove = null;
     };
 
-    if (document.getElementById(elmnt.id + 'Handle')) {
+    const handle = document.getElementById(`${elmnt.id}Handle`);
+    if (handle) {
       /* if present, the header is where you move the DIV from:*/
-      document.getElementById(elmnt.id + 'Handle').onmousedown = dragMouseDown;
+      handle.onmousedown = dragMouseDown;
     } else {
       /* otherwise, move the DIV from anywhere inside the DIV:*/
       elmnt.onmousedown = dragMouseDown;
     }
   }
 
-  openModal(modal: string) {
-    const modalTemplate = this.modalsComponent[modal] as TemplateRef<unknown>;
+  openModal(modal: 'editNodeModal' | 'createNodeModal' | 'createLinkModal' | 'editLinksModal'): void {
+    const modalTemplate = this.modalsComponent[modal];
     if (modalTemplate) {
       this.modalsComponent.openModal(modalTemplate);
     } else {

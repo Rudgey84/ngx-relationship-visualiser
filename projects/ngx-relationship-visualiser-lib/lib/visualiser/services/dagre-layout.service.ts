@@ -69,9 +69,9 @@ export class DagreNodesOnlyLayout {
     ranker: 'network-simplex',
   };
 
-  dagreGraph: dagre.graphlib.Graph;
-  dagreNodes: DagreNode[];
-  dagreEdges: DagreEdge[];
+  dagreGraph = new dagre.graphlib.Graph();
+  dagreNodes: DagreNode[] = [];
+  dagreEdges: DagreEdge[] = [];
 
   public renderLayout(graph: LayoutData): LayoutData {
     this.createDagreGraph(graph);
@@ -80,6 +80,9 @@ export class DagreNodesOnlyLayout {
     for (const dagreNodeId of this.dagreGraph.nodes()) {
       const dagreNode = this.dagreGraph.node(dagreNodeId);
       const node = graph.nodes.find((n) => n.id === dagreNodeId);
+      if (!node) {
+        continue;
+      }
 
       if (node.fx === null && node.fy === null) {
         // Check if the node has any associated edges
@@ -108,6 +111,9 @@ export class DagreNodesOnlyLayout {
     for (const dagreNodeId of this.dagreGraph.nodes()) {
       const dagreNode = this.dagreGraph.node(dagreNodeId);
       const node = graph.nodes.find((n) => n.id === dagreNodeId);
+      if (!node) {
+        continue;
+      }
 
       // Check if the node has any associated edges
       const hasAssociatedEdges = graph.links.some(

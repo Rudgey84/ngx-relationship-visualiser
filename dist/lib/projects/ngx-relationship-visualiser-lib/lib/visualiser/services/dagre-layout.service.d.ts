@@ -60,7 +60,7 @@ export declare class DagreNodesOnlyLayout {
         acyclicer: any;
         ranker: string;
     };
-    dagreGraph: dagre.graphlib.Graph;
+    dagreGraph: dagre.graphlib.Graph<{}>;
     dagreNodes: DagreNode[];
     dagreEdges: DagreEdge[];
     renderLayout(graph: LayoutData): LayoutData;

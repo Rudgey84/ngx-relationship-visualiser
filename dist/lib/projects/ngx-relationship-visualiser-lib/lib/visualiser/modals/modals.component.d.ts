@@ -2,17 +2,28 @@ import { EventEmitter, TemplateRef, OnChanges, SimpleChanges } from '@angular/co
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
-import { EditLinksData, Link, Node } from '../../models/data.interface';
+import { EditLinksData, Node } from '../../models/data.interface';
+import fontAwesomeIcons from '../../models/font-awesome-icons';
 import { DexieService } from '../../db/graphDatabase';
 import * as i0 from "@angular/core";
+export interface EditLinkFormData {
+    lineStyle: string;
+    sourceArrow: boolean;
+    targetArrow: boolean;
+    label: Array<{
+        labelIndex?: number;
+        label: string | string[];
+        linkIcon: boolean;
+    }>;
+}
 export declare class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
     private modalService;
     private dexieService;
-    editNodeData: Node;
+    editNodeData: Node | null;
     editLinksData: EditLinksData | null;
     closeModalEvent: EventEmitter<string>;
     createEditLinkEvent: EventEmitter<{
-        payload: Link;
+        payload: EditLinkFormData;
         source: string;
     }>;
     createEditNodeEvent: EventEmitter<{
@@ -41,15 +52,15 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     sourceIcon: string;
     targetIcon: string;
     loading: boolean;
-    iconsBuffer: any[];
+    iconsBuffer: typeof fontAwesomeIcons;
     numberOfItemsFromEndBeforeFetchingMore: number;
     bufferSize: number;
     constructor(modalService: BsModalService, fb: FormBuilder, dexieService: DexieService);
     ngOnChanges(changes: SimpleChanges): void;
-    openModal(template: TemplateRef<unknown>): any;
+    openModal(template: TemplateRef<unknown>, editLinksData?: EditLinksData | null): any;
     findEditLabelsAndImagesfromIDs(): Promise<void>;
     reset(): void;
-    closeModal(modalRef: string): void;
+    closeModal(_modalRef: 'modalRef'): void;
     createEditLink(source: 'editLinkModal' | 'createLinkModal'): void;
     createEditNode(source: 'editNodeModal' | 'createNodeModal'): void;
     deleteNode(): void;
@@ -60,7 +71,7 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     }): number;
     onScrollToEnd(): void;
     onScroll({ end }: {
-        end: any;
+        end: number;
     }): void;
     private fetchMore;
     static ɵfac: i0.ɵɵFactoryDeclaration<ModalsComponent, never>;
