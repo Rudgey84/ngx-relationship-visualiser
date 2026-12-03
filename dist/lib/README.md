@@ -50,6 +50,13 @@ The toolbar can be dragged to any part of the canvas for convenience.
 
 **Search** - button will initialise a dropdown to run a node search. Any found nodes will be highlighted and panned to. If there is more than one match, the search has a forward and back button to go to every matched node.
 
+## Compatibility
+
+| ngx-relationship-visualiser | Angular |
+|-----------------------------|---------|
+| 2.x                         | 17.x    |
+| 1.x                         | 17.x    |
+
 ## Installation
 
 Install ngx-relationship-visualiser with npm
@@ -58,14 +65,27 @@ Install ngx-relationship-visualiser with npm
 npm install ngx-relationship-visualiser --save
 ```
 
-Add the package to NgModule imports:
+Add the required styles and scripts to the `build` options in your `angular.json`:
+
+```json
+"styles": [
+  "node_modules/@ng-select/ng-select/themes/default.theme.css"
+],
+"scripts": [
+  "node_modules/jquery/dist/jquery.js",
+  "node_modules/bootstrap/dist/js/bootstrap.js"
+]
+```
+
+Add the package and `BrowserAnimationsModule` to NgModule imports:
 
 ```typescript
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgxRelationshipVisualiserModule } from 'ngx-relationship-visualiser';
 
 @NgModule({
   ...
-  imports: [NgxRelationshipVisualiserModule],
+  imports: [BrowserAnimationsModule, NgxRelationshipVisualiserModule],
   ...
 })
 ```
@@ -169,7 +189,7 @@ export const MOCKEDDATA: Data = {
       id: '123',
       label: ['John Doe', '01/01/1970'],
       imageUrl: '',
-      icon: '',
+      icon: '\uf2dc',
       fx: 1000,
       fy: 400,
       additionalIcon: '\uf3a5',
