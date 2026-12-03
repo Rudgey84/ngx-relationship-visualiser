@@ -1,6 +1,6 @@
 {
-  "name": "ngx-relationship-visualiser-premium",
-  "version": "1.0.20",
+  "name": "ngx-relationship-visualiser",
+  "version": "2.0.0",
   "private": false,
   "description": "A D3 force-directed-graph, implemented in Typescript for Angular, generates a visualisation graph with customisable link lengths and multiple labels between nodes. The graph can handle new data that will update lines, nodes, links, and path labels. Whenever new nodes are added, they will be animated with a pulse effect. Additionally, the graph includes features such as brushing (multiple select and drag), zoom, and panning capabilities. Additional features include the ability to make multiple selections in sync with the brushing functionality by using Ctrl + click and drag the cursor.",
   "keywords": [
@@ -16,7 +16,7 @@
   "homepage": "https://tomrudge.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Rudgey84/ngx-relationship-visualiser-premium.git"
+    "url": "git+https://github.com/Rudgey84/ngx-relationship-visualiser.git"
   },
   "dependencies": {
     "@dagrejs/dagre": "^1.1.8",
@@ -41,7 +41,7 @@
     "@angular/forms": "^17.3.0",
     "rxjs": "^6.5.3 || ^7.4.0"
   },
-  "module": "fesm2022/ngx-relationship-visualiser-premium.mjs",
+  "module": "fesm2022/ngx-relationship-visualiser.mjs",
   "typings": "index.d.ts",
   "exports": {
     "./package.json": {
@@ -49,9 +49,9 @@
     },
     ".": {
       "types": "./index.d.ts",
-      "esm2022": "./esm2022/ngx-relationship-visualiser-premium.mjs",
-      "esm": "./esm2022/ngx-relationship-visualiser-premium.mjs",
-      "default": "./fesm2022/ngx-relationship-visualiser-premium.mjs"
+      "esm2022": "./esm2022/ngx-relationship-visualiser.mjs",
+      "esm": "./esm2022/ngx-relationship-visualiser.mjs",
+      "default": "./fesm2022/ngx-relationship-visualiser.mjs"
     }
   },
   "sideEffects": false

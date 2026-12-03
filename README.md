@@ -1,6 +1,6 @@
-# ngx-relationship-visualiser-premium
+# ngx-relationship-visualiser
 
-![ngx-realtionship-visualier-logo](https://github.com/user-attachments/assets/a5e55520-673f-4fd4-b33e-976a2ad32ffc)
+![ngx-relationship-visualiser-logo](https://github.com/user-attachments/assets/a5e55520-673f-4fd4-b33e-976a2ad32ffc)
 
 A D3 force-directed-graph, implemented in Typescript for Angular, generates a visualisation graph with customisable link lengths and multiple labels between nodes. The graph can handle new data that will update lines, nodes, links, and path labels. Whenever new nodes are added, they will be animated with a pulse effect. Additionally, the graph includes features such as brushing (multiple select and drag), zoom, and panning capabilities. Additional features include the ability to make multiple selections in sync with the brushing functionality by using Ctrl + click and drag the cursor.
 
@@ -8,14 +8,14 @@ A D3 force-directed-graph, implemented in Typescript for Angular, generates a vi
 
 [Video Demo](https://github.com/user-attachments/assets/074f942a-3351-42df-ac39-c07e612db412)
 
-Playground [ngx-relationship-visualiser StackBlitz playground](https://stackblitz.com/edit/ngx-relationship-visualiser)
+Live Demo [ngx-relationship-visualiser](https://rudgey84.github.io/ngx-relationship-visualiser/)
 
-Live Demo Premium [ngx-relationship-visualiser-premium](https://rudgey84.github.io/ngx-relationship-visualiser-premium/)
+Playground [ngx-relationship-visualiser StackBlitz playground](https://stackblitz.com/edit/ngx-relationship-visualiser)
 
 ## Creating, editing and deleting
 
-Context menus appear when right-clicking/double clicking on nodes and links, providing access to edit or create the nodes or links through the opening of modals. Here the user will also be given the option to delete and node or link.
-  
+Context menus appear when right-clicking/double clicking on nodes and links, providing access to edit or create the nodes or links through the opening of modals. Here the user will also be given the option to delete a node or link.
+
 When two nodes are selected that **are not** currently linked, upon right-clicking/double clicking one of the selected nodes you will be given the option to create a link between the two where you will be provided with a form to complete with an option to delete.
 
 When two nodes are selected that **are** already linked, upon right-clicking/double clicking one of the selected nodes you will be given the option to edit the link between the two, where you will be presented with a prepopulated form to edit with an option to delete.
@@ -30,7 +30,7 @@ When right-clicking/double clicking on a single node, you will be presented with
 
 The toolbar can be dragged to any part of the canvas for convenience.
 
-**Dagre Layout** - button will trigger a best fit Dagre layout.  
+**Dagre Layout** - button will trigger a best fit Dagre layout.
 
 **Save Data** - button will save graph data and output the payload.
 
@@ -48,31 +48,31 @@ The toolbar can be dragged to any part of the canvas for convenience.
 
 **Invert selection** - button will select all the nodes that are not currently selected.
 
-**Search** - Button will initilise a dropdown to run a node search. Any found nodes will be highlighted and panned to. If there is more than one match, the search has a forward and back button to go to every matched node.
-
+**Search** - button will initialise a dropdown to run a node search. Any found nodes will be highlighted and panned to. If there is more than one match, the search has a forward and back button to go to every matched node.
 
 ## Installation
 
-Install ngx-relationship-visualiser-premium with npm
+Install ngx-relationship-visualiser with npm
 
 ```bash
-  npm install ngx-relationship-visualiser-premium --save
+npm install ngx-relationship-visualiser --save
 ```
 
 Add the package to NgModule imports:
 
-```bash
-import { NgxRelationshipVisualiserPremiumModule } from 'ngx-relationship-visualiser-premium';
+```typescript
+import { NgxRelationshipVisualiserModule } from 'ngx-relationship-visualiser';
 
 @NgModule({
   ...
-  imports: [NgxRelationshipVisualiserPremiumModule],
+  imports: [NgxRelationshipVisualiserModule],
   ...
 })
 ```
 
 Add the component to your page:
-```bash
+
+```html
 <visualiser-graph
   [data]="mockedData"
   [readOnly]="false"
@@ -81,44 +81,49 @@ Add the component to your page:
   [zoomToFit]="false"
   (saveGraphDataEvent)="saveGraphData($event)"
 ></visualiser-graph>
-``` 
+```
+
 ## Usage/Examples
 
-```bash
+```html
 [data]=""
 ```
 
-This is the data recieved from a backend service that updates the graph asynchronously. The graph uses its own db for quicker updates. Example data below. 
+This is the data received from a backend service that updates the graph asynchronously. The graph uses its own db for quicker updates. Example data below.
 
-```bash
+```html
 [readOnly]="true/false"
 ```
+
 Enables/Disables right click interactions that allow for node and link create and edits.
 
-```bash
+```html
 [zoom]="true/false"
 ```
-Enables/Disables zoom functionailty either by zoom button visibilty and mouse wheel.
 
-```bash
+Enables/Disables zoom functionality, both the zoom button visibility and the mouse wheel.
+
+```html
 [controls]="true/false"
 ```
-Enables/Disables visibilty of the control panel for graph interactions.
 
-```bash
-[zoomToFit]="true/false
+Enables/Disables visibility of the control panel for graph interactions.
+
+```html
+[zoomToFit]="true/false"
 ```
-Brings all nodes into view if true for a best fit on Graph initilisation.
 
-```bash
+Brings all nodes into view if true for a best fit on graph initialisation. There is also a toolbar button for this.
+
+```html
 (saveGraphDataEvent)="yourHandle($event)"
 ```
+
 Outputs the payload below upon graph save.
 
+#### data.interface.ts
 
-#### data.interface.ts 
-
-```bash
+```typescript
 export interface Relationship {
   labelIndex: number;
   label: string | string[];
@@ -156,7 +161,7 @@ export interface Data {
 
 #### Example Data
 
-```bash
+```typescript
 export const MOCKEDDATA: Data = {
   dataId: '1234',
   nodes: [
@@ -164,7 +169,7 @@ export const MOCKEDDATA: Data = {
       id: '123',
       label: ['John Doe', '01/01/1970'],
       imageUrl: '',
-      icon: '\uf007',
+      icon: '',
       fx: 1000,
       fy: 400,
       additionalIcon: '\uf3a5',
@@ -312,27 +317,29 @@ An external imageUrl can be set for a node OR an icon can be set using Font Awes
 ## Summary of controls:
 
 1. Clicking on a node or link selects it and de-selects everything else.
-2. Ctrlkey + clicking on nodes selects up to two nodes, this toggles their selection status and leaves all other nodes as they are. Having selected two nodes an option to create a link between them now exists.(See point 5)
-3. To select multiple nodes at once, hold down the shiftkey and click and drag the cursor to create a selection area. All nodes within the area will be selected and can be moved simultaneously by dragging any selected node. Clicking away from a node will deselect all selected nodes.
+2. Ctrl key + clicking on nodes selects up to two nodes, this toggles their selection status and leaves all other nodes as they are. Having selected two nodes an option to create a link between them now exists (see point 9).
+3. To select multiple nodes at once, hold down the shift key and click and drag the cursor to create a selection area. All nodes within the area will be selected and can be moved simultaneously by dragging any selected node. Clicking away from a node will deselect all selected nodes.
 4. To select and drag an unselected node, simply click and drag it. This will deselect all other nodes.
-
-5. When new graph data is added, new nodes are identified and animated for 3 seconds
+5. When new graph data is added, new nodes are identified and animated for 3 seconds.
 6. Zooming is available using the mouse wheel, which focuses on the location of the pointer on the graph. Panning is available by clicking the canvas and dragging in the desired direction.
-7. A save button to position the nodes' fx/fy coordinates. 
+7. A save button to position the nodes' fx/fy coordinates.
 8. A reset button allows the user to reset the graph to its previous fx/fy positions, provided the user has not saved any changes made to the node layout.
 9. Right-clicking or double clicking brings up various context menu options:
-
-- Right-clicking on the canvas displays its own menu
-- Right-clicking or double clicking on a single node displays options for that node
-- Right-clicking or double clicking on a single link displays options for that link
-- Right-clicking on a node after selecting at least two nodes using the method in point 2 displays options for creating a link between the selected nodes.
+   - Right-clicking on the canvas displays its own menu
+   - Right-clicking or double clicking on a single node displays options for that node
+   - Right-clicking or double clicking on a single link displays options for that link
+   - Right-clicking on a node after selecting at least two nodes using the method in point 2 displays options for creating a link between the selected nodes.
 10. Zoom controls are provided to enable zooming in and out of the graph without relying on the mouse scroll wheel. Additionally, a zoom reset button is available to quickly return to the default zoom level.
-11. To provide an overview of all nodes in a single canvas view, a "fit to zoom" button is included. This feature helps the user visualize the entire graph at once.
+11. To provide an overview of all nodes in a single canvas view, a "fit to zoom" button is included. This feature helps the user visualise the entire graph at once.
 12. The graph also includes buttons for selecting all nodes or toggling the selection of nodes that are not already selected. Similarly, there is a button to toggle the selection of nodes that are currently selected, deselecting them if they were already selected.
 13. The toolbar includes a search function that allows users to search for nodes based on their label text. The search will only consider matches that have a minimum of three characters. If no nodes are found matching the search criteria, a message will be displayed to inform the user.
-14. Dagre layout - the layout will be applied on first initialsation of the graph render. A dagre graph can only render positions for nodes with associated links. Therefore, nodes with a previous fx/fy cooridinate will be honoured and that nodes position will be fixed regardless of if that node hasnt an associted link/edge. The initial layout will only apply to those nodes and links without a fx/fy value i.e. null.
-\
-After applying the dagre layout following initialization(by clicking the button), nodes and links that previously had fx/fy values will be replaced with new dagre coordinates. Nodes that do not have any associated links will have their values set to null, resulting in these nodes being randomly positioned within the visible area of the canvas. It's worth noting that at any time after activating the new layout, users can reset to the original values as long as the save button was not used previously. 
+14. Dagre layout - the layout will be applied on first initialisation of the graph render. A dagre graph can only render positions for nodes with associated links. Therefore, nodes with a previous fx/fy coordinate will be honoured and that node's position will be fixed regardless of whether that node has an associated link/edge. The initial layout will only apply to those nodes and links without a fx/fy value i.e. null.
+
+    After applying the dagre layout following initialisation (by clicking the button), nodes and links that previously had fx/fy values will be replaced with new dagre coordinates. Nodes that do not have any associated links will have their values set to null, resulting in these nodes being randomly positioned within the visible area of the canvas. It's worth noting that at any time after activating the new layout, users can reset to the original values as long as the save button was not used previously.
+
+## License
+
+[MIT](https://choosealicense.com/licenses/mit/)
 
 ## 🔗 Links
 
