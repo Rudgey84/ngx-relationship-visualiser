@@ -26,6 +26,7 @@
             "tsConfig": "src/tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
+              "src/favicon.png",
               "src/assets"
             ],
             "styles": ["node_modules/@ng-select/ng-select/themes/default.theme.css"],
