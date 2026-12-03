@@ -1389,54 +1389,27 @@ export class VisualiserGraphService {
     });
 
     nodeEnter
-      .filter(function (d) {
-        if (!d.imageUrl || d.imageUrl === '') {
-          return false;
-        }
-        return true;
-      })
-      .append('image')
-      .attr('xlink:href', function (d) {
-        return d.imageUrl;
-      })
+      .selectAll<SVGImageElement, SelectableNode>('image.node-image')
+      .data((d) => d.imageUrl ? [d] : [])
+      .join<SVGImageElement>('image')
+      .attr('xlink:href', (d) => d.imageUrl)
       .attr('x', -15)
       .attr('y', -60)
-      .attr('class', function (d) {
-        const suffix = 'image';
-        const id = d.id ? d.id : '';
-        return `${id}_${suffix}`;
-      })
-      .attr('id', function (d) {
-        const id = d.id ? d.id : '';
-        return `${id}`;
-      })
+      .attr('class', 'image node-image')
+      .attr('id', (d) => d.id)
       .attr('width', 32)
       .attr('height', 32)
-      .attr('class', 'image')
       .style('cursor', 'pointer');
 
     nodeEnter
-      .filter(function (d) {
-        if (!d.icon || d.icon === '') {
-          return false;
-        }
-        return true;
-      })
-      .append('text')
-      .text(function (d) {
-        return d.icon;
-      })
+      .selectAll<SVGTextElement, SelectableNode>('text.node-icon')
+      .data((d) => d.icon ? [d] : [])
+      .join<SVGTextElement>('text')
+      .text((d) => d.icon)
       .attr('x', -18)
       .attr('y', -30)
-      .attr('class', function (d) {
-        const suffix = 'icon';
-        const id = d.id ? d.id : '';
-        return `${id}_${suffix} fa`;
-      })
-      .attr('id', function (d) {
-        const id = d.id ? d.id : '';
-        return `${id}`;
-      })
+      .attr('class', (d) => `${d.id}_icon fa node-icon`)
+      .attr('id', (d) => d.id)
       .style('font-size', '35px')
       .style('cursor', 'pointer');
 
@@ -1469,27 +1442,17 @@ export class VisualiserGraphService {
       .attr('dy', 15);
 
     nodeEnter
-      .filter(function (d) {
-        if (!d.additionalIcon) {
-          return false;
-        }
-        return true;
-      })
-      .append('text')
-      .attr('id', function (d) {
-        const suffix = 'additionalIcon';
-        const id = d.id ? d.id : '';
-        return `${id}_${suffix}`;
-      })
+      .selectAll<SVGTextElement, SelectableNode>('text.additional-icon')
+      .data((d) => d.additionalIcon ? [d] : [])
+      .join<SVGTextElement>('text')
+      .attr('id', (d) => `${d.id}_additionalIcon`)
       .attr('width', 100)
       .attr('height', 25)
       .attr('x', 30)
       .attr('y', -50)
-      .attr('class', 'fa')
+      .attr('class', 'fa additional-icon')
       .style('fill', '#856404')
-      .text(function (d) {
-        return d.additionalIcon;
-      });
+      .text((d) => d.additionalIcon);
 
     // transition effects for new pulsating nodes
     nodeEnter
