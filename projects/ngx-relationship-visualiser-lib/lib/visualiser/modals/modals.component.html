@@ -27,29 +27,12 @@
       @if (createNodeForm.get('iconType')?.value === 'select') {
         <div class="form-group">
           <label for="nodeIcon">Choose Icon</label>
-          <ng-select
+          <app-icon-select
             formControlName="icon"
-            [items]="iconsBuffer"
-            [virtualScroll]="true"
-            [loading]="loading"
-            bindLabel="name"
-            bindValue="icon"
-            placeholder="Select icon"
-            appendTo="body"
-            [trackByFn]="trackByFn"
-            (scroll)="onScroll($event)"
-            (scrollToEnd)="onScrollToEnd()"
-            >
-            <ng-template ng-header-tmp>
-              <small class="form-text text-muted"
-                >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-                >
-              </ng-template>
-              <ng-template ng-option-tmp let-item="item">
-                <i class="fa fa-light">{{item.icon}}</i>
-                <span class="ml-3">{{ item.name }}</span>
-              </ng-template>
-            </ng-select>
+            [items]="fontAwesomeIcons"
+            inputId="nodeIcon"
+            placeholder="Select icon">
+          </app-icon-select>
           </div>
         }
         @if (createNodeForm.errors?.iconOrImage) {
@@ -74,29 +57,12 @@
         </div>
         <div class="form-group">
           <label for="nodeAdditionalIcon">Additional icon</label>
-          <ng-select
+          <app-icon-select
             formControlName="additionalIcon"
-            [items]="iconsBuffer"
-            [virtualScroll]="true"
-            [loading]="loading"
-            bindLabel="name"
-            bindValue="icon"
-            placeholder="Select icon"
-            appendTo="body"
-            [trackByFn]="trackByFn"
-            (scroll)="onScroll($event)"
-            (scrollToEnd)="onScrollToEnd()"
-            >
-            <ng-template ng-header-tmp>
-              <small class="form-text text-muted"
-                >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-                >
-              </ng-template>
-              <ng-template ng-option-tmp let-item="item">
-                <i class="fa fa-light">{{item.icon}}</i>
-                <span class="ml-3">{{ item.name }}</span>
-              </ng-template>
-            </ng-select>
+            [items]="fontAwesomeIcons"
+            inputId="nodeAdditionalIcon"
+            placeholder="Select icon">
+          </app-icon-select>
           </div>
         </form>
       </div>
@@ -137,29 +103,12 @@
           @if (createNodeForm.get('iconType')?.value === 'select') {
             <div class="form-group">
               <label for="nodeIcon">Choose Icon</label>
-              <ng-select
+              <app-icon-select
                 formControlName="icon"
-                [items]="iconsBuffer"
-                [virtualScroll]="true"
-                [loading]="loading"
-                bindLabel="name"
-                bindValue="icon"
-                placeholder="Select icon"
-                appendTo="body"
-                [trackByFn]="trackByFn"
-                (scroll)="onScroll($event)"
-                (scrollToEnd)="onScrollToEnd()"
-                >
-                <ng-template ng-header-tmp>
-                  <small class="form-text text-muted"
-                    >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-                    >
-                  </ng-template>
-                  <ng-template ng-option-tmp let-item="item">
-                    <i class="fa fa-light">{{item.icon}}</i>
-                    <span class="ml-3">{{ item.name }}</span>
-                  </ng-template>
-                </ng-select>
+                [items]="fontAwesomeIcons"
+                inputId="nodeIcon"
+                placeholder="Select icon">
+              </app-icon-select>
               </div>
             }
             @if (createNodeForm.errors?.iconOrImage) {
@@ -184,29 +133,12 @@
             </div>
             <div class="form-group">
               <label for="nodeAdditionalIcon">Additional icon</label>
-              <ng-select
+              <app-icon-select
                 formControlName="additionalIcon"
-                [items]="iconsBuffer"
-                [virtualScroll]="true"
-                [loading]="loading"
-                bindLabel="name"
-                bindValue="icon"
-                placeholder="Select icon"
-                appendTo="body"
-                [trackByFn]="trackByFn"
-                (scroll)="onScroll($event)"
-                (scrollToEnd)="onScrollToEnd()"
-                >
-                <ng-template ng-header-tmp>
-                  <small class="form-text text-muted"
-                    >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-                    >
-                  </ng-template>
-                  <ng-template ng-option-tmp let-item="item">
-                    <i class="fa fa-light">{{item.icon}}</i>
-                    <span class="ml-3">{{ item.name }}</span>
-                  </ng-template>
-                </ng-select>
+                [items]="fontAwesomeIcons"
+                inputId="nodeAdditionalIcon"
+                placeholder="Select icon">
+              </app-icon-select>
               </div>
             </form>
           </div>
@@ -312,20 +244,13 @@
                         <label [for]="'linkIcon-' + i">Link Icon?</label>
                       </div>
                       @if (label.get('linkIcon')?.value) {
-                        <ng-select
+                        <app-icon-select
                           class="link-icon-select"
                           formControlName="linkIcon"
                           [items]="fontAwesomeIcons"
-                          bindLabel="name"
-                          bindValue="icon"
-                          placeholder="Select link icon"
-                          appendTo="body"
-                          [trackByFn]="trackByFn">
-                          <ng-template ng-option-tmp let-item="item">
-                            <i class="fa fa-light">{{ item.icon }}</i>
-                            <span class="ml-3">{{ item.name }}</span>
-                          </ng-template>
-                        </ng-select>
+                          ariaLabel="Select link icon"
+                          placeholder="Select link icon">
+                        </app-icon-select>
                       }
                     </div>
                   }
@@ -440,20 +365,13 @@
                         <label [for]="'linkIcon-' + i">Link Icon?</label>
                       </div>
                       @if (label.get('linkIcon')?.value) {
-                        <ng-select
+                        <app-icon-select
                           class="link-icon-select"
                           formControlName="linkIcon"
                           [items]="fontAwesomeIcons"
-                          bindLabel="name"
-                          bindValue="icon"
-                          placeholder="Select link icon"
-                          appendTo="body"
-                          [trackByFn]="trackByFn">
-                          <ng-template ng-option-tmp let-item="item">
-                            <i class="fa fa-light">{{ item.icon }}</i>
-                            <span class="ml-3">{{ item.name }}</span>
-                          </ng-template>
-                        </ng-select>
+                          ariaLabel="Select link icon"
+                          placeholder="Select link icon">
+                        </app-icon-select>
                       }
                     </div>
                   }

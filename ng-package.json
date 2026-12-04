@@ -6,7 +6,6 @@
   },
   "allowedNonPeerDependencies": [
     "@dagrejs/dagre",
-    "@ng-select/ng-select",
     "bootstrap",
     "d3",
     "dexie",

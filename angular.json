@@ -29,7 +29,6 @@
               "src/favicon.png",
               "src/assets"
             ],
-            "styles": ["node_modules/@ng-select/ng-select/themes/default.theme.css"],
             "scripts": [
               "node_modules/jquery/dist/jquery.js",
               "node_modules/bootstrap/dist/js/bootstrap.js"

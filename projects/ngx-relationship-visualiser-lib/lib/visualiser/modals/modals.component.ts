@@ -45,12 +45,6 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   public sourceIcon = '';
   public targetIcon = '';
 
-  // virtual scroll
-  loading = false;
-  iconsBuffer: typeof fontAwesomeIcons = [];
-  numberOfItemsFromEndBeforeFetchingMore = 10;
-  bufferSize = 50;
-
   constructor(private modalService: BsModalService, fb: FormBuilder, private dexieService: DexieService) {
     super(fb);
   }
@@ -63,7 +57,6 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
     if (changes.editNodeData && this.editNodeData) {
       this.resetNodeForm();
-      this.loadSelectedNodeIcons(this.editNodeData);
       this.populateEditNodeForm(this.editNodeData);
     }
   }
@@ -227,47 +220,4 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     this.createNodeForm.get(controlToClear)?.setValue('');
   }
 
-  trackByFn(item: { id: number }) {
-    return item.id;
-  }
-
-  private loadSelectedNodeIcons(node: Node): void {
-    const lastSelectedIconIndex = [node.icon, node.additionalIcon].reduce(
-      (lastIndex, selectedIcon) => Math.max(
-        lastIndex,
-        this.fontAwesomeIcons.findIndex(({ icon }) => icon === selectedIcon)
-      ),
-      -1
-    );
-    const requiredLength = lastSelectedIconIndex + 1;
-
-    if (requiredLength > this.iconsBuffer.length) {
-      this.iconsBuffer = this.fontAwesomeIcons.slice(0, requiredLength);
-    }
-  }
-
-  onScrollToEnd() {
-    this.fetchMore();
-  }
-
-  onScroll({ end }: { end: number }): void {
-    if (this.loading || this.fontAwesomeIcons.length <= this.iconsBuffer.length) {
-      return;
-    }
-
-    if (
-      end + this.numberOfItemsFromEndBeforeFetchingMore >=
-      this.iconsBuffer.length
-    ) {
-      this.fetchMore();
-    }
-  }
-
-  private fetchMore() {
-    const len = this.iconsBuffer.length;
-    const more = this.fontAwesomeIcons.slice(len, this.bufferSize + len);
-    this.loading = true;
-    this.loading = false;
-    this.iconsBuffer = this.iconsBuffer.concat(more);
-  }
 }

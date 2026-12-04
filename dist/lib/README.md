@@ -66,12 +66,9 @@ Install ngx-relationship-visualiser with npm
 npm install ngx-relationship-visualiser --save
 ```
 
-Add the required styles and scripts to the `build` options in your `angular.json`:
+Add the required scripts to the `build` options in your `angular.json`:
 
 ```json
-"styles": [
-  "node_modules/@ng-select/ng-select/themes/default.theme.css"
-],
 "scripts": [
   "node_modules/jquery/dist/jquery.js",
   "node_modules/bootstrap/dist/js/bootstrap.js"
