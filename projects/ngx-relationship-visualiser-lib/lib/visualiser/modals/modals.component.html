@@ -33,6 +33,23 @@
             inputId="nodeIcon"
             placeholder="Select icon">
           </app-icon-select>
+          <div class="d-flex align-items-center mt-2">
+            <input
+              type="color"
+              class="icon-color-picker"
+              aria-label="Choose node icon color"
+              [value]="getPickerColor(createNodeForm.get('iconColor')?.value, defaultNodeIconColor)"
+              (input)="setColor(createNodeForm.get('iconColor'), $event)">
+            <input
+              type="text"
+              class="form-control ml-2"
+              formControlName="iconColor"
+              aria-label="Node icon color hex code"
+              placeholder="#212529"
+              maxlength="7"
+              pattern="^#[0-9a-fA-F]{6}$"
+              [class.is-invalid]="createNodeForm.get('iconColor')?.invalid">
+          </div>
           </div>
         }
         @if (createNodeForm.errors?.iconOrImage) {
@@ -63,6 +80,23 @@
             inputId="nodeAdditionalIcon"
             placeholder="Select icon">
           </app-icon-select>
+          <div class="d-flex align-items-center mt-2">
+            <input
+              type="color"
+              class="icon-color-picker"
+              aria-label="Choose additional icon color"
+              [value]="getPickerColor(createNodeForm.get('additionalIconColor')?.value, defaultAdditionalIconColor)"
+              (input)="setColor(createNodeForm.get('additionalIconColor'), $event)">
+            <input
+              type="text"
+              class="form-control ml-2"
+              formControlName="additionalIconColor"
+              aria-label="Additional icon color hex code"
+              placeholder="#856404"
+              maxlength="7"
+              pattern="^#[0-9a-fA-F]{6}$"
+              [class.is-invalid]="createNodeForm.get('additionalIconColor')?.invalid">
+          </div>
           </div>
         </form>
       </div>
@@ -109,6 +143,23 @@
                 inputId="nodeIcon"
                 placeholder="Select icon">
               </app-icon-select>
+              <div class="d-flex align-items-center mt-2">
+                <input
+                  type="color"
+                  class="icon-color-picker"
+                  aria-label="Choose node icon color"
+                  [value]="getPickerColor(createNodeForm.get('iconColor')?.value, defaultNodeIconColor)"
+                  (input)="setColor(createNodeForm.get('iconColor'), $event)">
+                <input
+                  type="text"
+                  class="form-control ml-2"
+                  formControlName="iconColor"
+                  aria-label="Node icon color hex code"
+                  placeholder="#212529"
+                  maxlength="7"
+                  pattern="^#[0-9a-fA-F]{6}$"
+                  [class.is-invalid]="createNodeForm.get('iconColor')?.invalid">
+              </div>
               </div>
             }
             @if (createNodeForm.errors?.iconOrImage) {
@@ -139,6 +190,23 @@
                 inputId="nodeAdditionalIcon"
                 placeholder="Select icon">
               </app-icon-select>
+              <div class="d-flex align-items-center mt-2">
+                <input
+                  type="color"
+                  class="icon-color-picker"
+                  aria-label="Choose additional icon color"
+                  [value]="getPickerColor(createNodeForm.get('additionalIconColor')?.value, defaultAdditionalIconColor)"
+                  (input)="setColor(createNodeForm.get('additionalIconColor'), $event)">
+                <input
+                  type="text"
+                  class="form-control ml-2"
+                  formControlName="additionalIconColor"
+                  aria-label="Additional icon color hex code"
+                  placeholder="#856404"
+                  maxlength="7"
+                  pattern="^#[0-9a-fA-F]{6}$"
+                  [class.is-invalid]="createNodeForm.get('additionalIconColor')?.invalid">
+              </div>
               </div>
             </form>
           </div>
@@ -214,7 +282,7 @@
                     @for (label of createLinkForm.get('label')?.value; track label) {
                       <span>
                         <span class="d-block">{{ label.label }}  @if (label.linkIcon) {
-                          <span style="color: #856404;"><i class="fa fa-light">{{ getRelationshipIcon(label.linkIcon) }}</i></span>
+                          <span [style.color]="getPickerColor(label.linkIconColor, defaultLinkIconColor)"><i class="fa fa-light">{{ getRelationshipIcon(label.linkIcon) }}</i></span>
                         }</span>
                       </span>
                     }
@@ -251,6 +319,23 @@
                           ariaLabel="Select link icon"
                           placeholder="Select link icon">
                         </app-icon-select>
+                        <div class="d-flex align-items-center mt-2">
+                          <input
+                            type="color"
+                            class="icon-color-picker"
+                            aria-label="Choose relationship icon color"
+                            [value]="getPickerColor(label.get('linkIconColor')?.value, defaultLinkIconColor)"
+                            (input)="setColor(label.get('linkIconColor'), $event)">
+                          <input
+                            type="text"
+                            class="form-control ml-2"
+                            formControlName="linkIconColor"
+                            aria-label="Relationship icon color hex code"
+                            placeholder="#856404"
+                            maxlength="7"
+                            pattern="^#[0-9a-fA-F]{6}$"
+                            [class.is-invalid]="label.get('linkIconColor')?.invalid">
+                        </div>
                       }
                     </div>
                   }
@@ -335,7 +420,7 @@
                     @for (label of createLinkForm.get('label')?.value; track label) {
                       <span>
                         <span class="d-block">{{ label.label }}  @if (label.linkIcon) {
-                          <span style="color: #856404;"><i class="fa fa-light">{{ getRelationshipIcon(label.linkIcon) }}</i></span>
+                          <span [style.color]="getPickerColor(label.linkIconColor, defaultLinkIconColor)"><i class="fa fa-light">{{ getRelationshipIcon(label.linkIcon) }}</i></span>
                         }</span>
                       </span>
                     }
@@ -372,6 +457,23 @@
                           ariaLabel="Select link icon"
                           placeholder="Select link icon">
                         </app-icon-select>
+                        <div class="d-flex align-items-center mt-2">
+                          <input
+                            type="color"
+                            class="icon-color-picker"
+                            aria-label="Choose relationship icon color"
+                            [value]="getPickerColor(label.get('linkIconColor')?.value, defaultLinkIconColor)"
+                            (input)="setColor(label.get('linkIconColor'), $event)">
+                          <input
+                            type="text"
+                            class="form-control ml-2"
+                            formControlName="linkIconColor"
+                            aria-label="Relationship icon color hex code"
+                            placeholder="#856404"
+                            maxlength="7"
+                            pattern="^#[0-9a-fA-F]{6}$"
+                            [class.is-invalid]="label.get('linkIconColor')?.invalid">
+                        </div>
                       }
                     </div>
                   }

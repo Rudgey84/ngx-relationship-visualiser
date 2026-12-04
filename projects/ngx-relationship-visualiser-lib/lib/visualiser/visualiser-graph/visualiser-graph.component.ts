@@ -356,7 +356,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       label: item.label,
       source: sourceNode.id,
       target: targetNode.id,
-      linkIcon: item.linkIcon
+      linkIcon: item.linkIcon,
+      linkIconColor: item.linkIconColor
     }));
 
     const newLink: Link = {

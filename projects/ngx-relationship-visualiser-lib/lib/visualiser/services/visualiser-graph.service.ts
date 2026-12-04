@@ -2,7 +2,14 @@ import { Injectable } from '@angular/core';
 import * as d3 from 'd3';
 import { Subject, ReplaySubject } from 'rxjs';
 import { DexieService } from '../../db/graphDatabase';
-import { Data, Node, Relationship } from '../../models/data.interface';
+import {
+  Data,
+  DEFAULT_ADDITIONAL_ICON_COLOR,
+  DEFAULT_LINK_ICON_COLOR,
+  DEFAULT_NODE_ICON_COLOR,
+  Node,
+  Relationship
+} from '../../models/data.interface';
 
 interface SelectableNode extends Node {
   x?: number;
@@ -27,6 +34,7 @@ interface VisualiserLink {
   parentSourceArrow?: boolean;
   parentTargetArrow?: boolean;
   linkIcon?: string | boolean;
+  linkIconColor?: string;
   dy?: number;
 }
 
@@ -1114,7 +1122,7 @@ export class VisualiserGraphService {
       .selectAll<SVGTSpanElement, VisualiserLink>('tspan.fa')
       .data((d) => d.linkIcon ? [d] : [])
       .join<SVGTSpanElement>('tspan')
-      .style('fill', '#856404')
+      .style('fill', (d) => d.linkIconColor || DEFAULT_LINK_ICON_COLOR)
       .style('font-weight', '700')
       .attr('class', 'fa')
       .text((d) => ` ${typeof d.linkIcon === 'string' ? d.linkIcon : '\uf0c1'}`);
@@ -1418,6 +1426,7 @@ export class VisualiserGraphService {
       .attr('class', (d) => `${d.id}_icon fa node-icon`)
       .attr('id', (d) => d.id)
       .style('font-size', '35px')
+      .style('fill', (d) => d.iconColor || DEFAULT_NODE_ICON_COLOR)
       .style('cursor', 'pointer');
 
 
@@ -1458,7 +1467,7 @@ export class VisualiserGraphService {
       .attr('x', 30)
       .attr('y', -50)
       .attr('class', 'fa additional-icon')
-      .style('fill', '#856404')
+      .style('fill', (d) => d.additionalIconColor || DEFAULT_ADDITIONAL_ICON_COLOR)
       .text((d) => d.additionalIcon);
 
     // transition effects for new pulsating nodes

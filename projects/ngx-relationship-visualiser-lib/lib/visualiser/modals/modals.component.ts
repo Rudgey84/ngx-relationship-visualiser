@@ -1,8 +1,15 @@
 import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { FormBuilder } from '@angular/forms';
+import { AbstractControl, FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
-import { EditLinkData, EditLinksData, Node } from '../../models/data.interface';
+import {
+  DEFAULT_ADDITIONAL_ICON_COLOR,
+  DEFAULT_LINK_ICON_COLOR,
+  DEFAULT_NODE_ICON_COLOR,
+  EditLinkData,
+  EditLinksData,
+  Node
+} from '../../models/data.interface';
 import fontAwesomeIcons from '../../models/font-awesome-icons';
 import { DexieService } from '../../db/graphDatabase';
 
@@ -14,6 +21,7 @@ export interface EditLinkFormData {
     labelIndex?: number;
     label: string | string[];
     linkIcon: string | boolean;
+    linkIconColor: string;
   }>;
 }
 
@@ -37,6 +45,9 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
 
   public modalRef?: BsModalRef;
   readonly defaultModalConfig = { class: 'modal-xl' };
+  readonly defaultNodeIconColor = DEFAULT_NODE_ICON_COLOR;
+  readonly defaultAdditionalIconColor = DEFAULT_ADDITIONAL_ICON_COLOR;
+  readonly defaultLinkIconColor = DEFAULT_LINK_ICON_COLOR;
   public fontAwesomeIcons = fontAwesomeIcons;
   public sourceLabels: string[] = [];
   public targetLabels: string[] = [];
@@ -169,9 +180,11 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
         label: (createNodeData.label as unknown as { label: string }[]).map((item: { label: string }) => item.label),
         imageUrl: createNodeData.imageUrl,
         icon: createNodeData.icon,
+        iconColor: createNodeData.iconColor || DEFAULT_NODE_ICON_COLOR,
         fx: createNodeData.fx,
         fy: createNodeData.fy,
         additionalIcon: createNodeData.additionalIcon,
+        additionalIconColor: createNodeData.additionalIconColor || DEFAULT_ADDITIONAL_ICON_COLOR,
       };
       this.createEditNodeEvent.emit({ payload, source });
       this.resetNodeForm();
@@ -209,6 +222,22 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
 
   public getRelationshipIcon(linkIcon: string | boolean): string {
     return typeof linkIcon === 'string' ? linkIcon : linkIcon ? '\uf0c1' : '';
+  }
+
+  public setColor(control: AbstractControl | null, event: Event): void {
+    const input = event.target;
+    if (!control || !(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    control.setValue(input.value);
+    control.markAsDirty();
+  }
+
+  public getPickerColor(value: unknown, fallback: string): string {
+    return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)
+      ? value
+      : fallback;
   }
 
   public clearImageUrl(): void {

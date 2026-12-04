@@ -1,11 +1,16 @@
 // data.interface.ts
 
+export const DEFAULT_NODE_ICON_COLOR = '#212529';
+export const DEFAULT_ADDITIONAL_ICON_COLOR = '#856404';
+export const DEFAULT_LINK_ICON_COLOR = '#856404';
+
 export interface Relationship {
   labelIndex: number;
   label: string | string[];
   source: string;
   target: string;
   linkIcon: string | boolean;
+  linkIconColor?: string;
 }
 
 export interface Link {
@@ -27,9 +32,11 @@ export interface Node {
   label: string[];
   imageUrl: string;
   icon: string;
+  iconColor?: string;
   fx: number | null;
   fy: number | null;
   additionalIcon: string;
+  additionalIconColor?: string;
 }
 
 export type EditLinksData = EditLinkData | (Node[] & { dataId: string });

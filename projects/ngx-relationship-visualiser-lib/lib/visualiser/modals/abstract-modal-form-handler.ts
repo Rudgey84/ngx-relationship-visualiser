@@ -1,6 +1,15 @@
 import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl } from '@angular/forms';
-import { Link, Relationship, Node } from '../../models/data.interface';
+import {
+  DEFAULT_ADDITIONAL_ICON_COLOR,
+  DEFAULT_LINK_ICON_COLOR,
+  DEFAULT_NODE_ICON_COLOR,
+  Link,
+  Relationship,
+  Node
+} from '../../models/data.interface';
 import fontAwesomeIcons from '../../models/font-awesome-icons';
+
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 export abstract class AbstractModalFormHandler {
   createLinkForm: FormGroup;
@@ -20,9 +29,11 @@ export abstract class AbstractModalFormHandler {
       label: this.fb.array([]),
       imageUrl: [''],
       icon: [''],
+      iconColor: [DEFAULT_NODE_ICON_COLOR, Validators.pattern(HEX_COLOR_PATTERN)],
       fx: [null],
       fy: [null],
       additionalIcon: [''],
+      additionalIconColor: [DEFAULT_ADDITIONAL_ICON_COLOR, Validators.pattern(HEX_COLOR_PATTERN)],
       iconType: ['select'],
     }, { validators: this.iconOrImageValidator });
   }
@@ -39,6 +50,7 @@ export abstract class AbstractModalFormHandler {
     const labelGroup = this.fb.group({
       label: [''],
       linkIcon: [''],
+      linkIconColor: [DEFAULT_LINK_ICON_COLOR, Validators.pattern(HEX_COLOR_PATTERN)],
     });
     this.labelArray.push(labelGroup);
   }
@@ -77,7 +89,9 @@ export abstract class AbstractModalFormHandler {
       label: this.fb.array([]),
       imageUrl: '',
       icon: '',
+      iconColor: DEFAULT_NODE_ICON_COLOR,
       additionalIcon: '',
+      additionalIconColor: DEFAULT_ADDITIONAL_ICON_COLOR,
       iconType: 'select',
     });
     this.nodeLabelArray.clear();
@@ -99,6 +113,10 @@ export abstract class AbstractModalFormHandler {
             typeof relationship.linkIcon === 'string'
               ? relationship.linkIcon
               : relationship.linkIcon ? '\uf0c1' : ''
+          ],
+          linkIconColor: [
+            relationship.linkIconColor || DEFAULT_LINK_ICON_COLOR,
+            Validators.pattern(HEX_COLOR_PATTERN)
           ]
         });
         this.labelArray.push(labelGroup);
@@ -111,9 +129,11 @@ export abstract class AbstractModalFormHandler {
       id: data.id,
       imageUrl: data.imageUrl,
       icon: data.icon,
+      iconColor: data.iconColor || DEFAULT_NODE_ICON_COLOR,
       fx: data.fx,
       fy: data.fy,
       additionalIcon: data.additionalIcon,
+      additionalIconColor: data.additionalIconColor || DEFAULT_ADDITIONAL_ICON_COLOR,
       iconType: data.imageUrl ? 'url' : 'select'
     });
 

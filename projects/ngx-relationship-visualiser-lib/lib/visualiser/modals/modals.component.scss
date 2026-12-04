@@ -25,6 +25,14 @@
   position: relative;
   top: 4px;
 }
+.icon-color-picker {
+  width: 3rem;
+  height: calc(1.5em + 0.75rem + 2px);
+  padding: 0.25rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  background: #fff;
+}
 .link-icon-select {
   width: 250px;
 }

@@ -1,6 +1,6 @@
 import { EventEmitter, TemplateRef, OnChanges, SimpleChanges } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { FormBuilder } from '@angular/forms';
+import { AbstractControl, FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
 import { EditLinksData, Node } from '../../models/data.interface';
 import { DexieService } from '../../db/graphDatabase';
@@ -13,6 +13,7 @@ export interface EditLinkFormData {
         labelIndex?: number;
         label: string | string[];
         linkIcon: string | boolean;
+        linkIconColor: string;
     }>;
 }
 export declare class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
@@ -39,6 +40,9 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     readonly defaultModalConfig: {
         class: string;
     };
+    readonly defaultNodeIconColor = "#212529";
+    readonly defaultAdditionalIconColor = "#856404";
+    readonly defaultLinkIconColor = "#856404";
     fontAwesomeIcons: {
         id: number;
         name: string;
@@ -62,6 +66,8 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     deleteLink(): void;
     toggleLinkIcon(index: number, event: Event): void;
     getRelationshipIcon(linkIcon: string | boolean): string;
+    setColor(control: AbstractControl | null, event: Event): void;
+    getPickerColor(value: unknown, fallback: string): string;
     clearImageUrl(): void;
     onIconTypeChange(iconType: 'url' | 'select'): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<ModalsComponent, never>;
