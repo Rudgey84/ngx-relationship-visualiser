@@ -313,20 +313,15 @@ export class VisualiserGraphService {
     const parentWidth = parentElement.clientWidth;
     const parentHeight = parentElement.clientHeight;
 
-    // Check to see if nodes are in Dexie
-    const oldData = await this.dexieService.getGraphData('nodes');
-    const oldNodes = oldData ? oldData.nodes : [];
-    if (Array.isArray(oldNodes)) {
+    // Nodes from the previous render, if any. On first load in a fresh browser
+    // there is no 'nodes' record yet, so this must not throw.
+    const oldData = await this.dexieService.findGraphData('nodes');
+    if (oldData && Array.isArray(oldData.nodes)) {
       // Compare and set property for new nodes
-      this.nodes = this.compareAndMarkNodesNew(nodes, oldNodes);
-      // Remove old nodes from Dexie
-      await this.dexieService.deleteGraphData('nodes');
-      // Add new nodes to Dexie
-      await this.dexieService.saveGraphData({ dataId: 'nodes', nodes: data.nodes, links: data.links });
-    } else {
-      // Add first set of nodes to Dexie
-      await this.dexieService.saveGraphData({ dataId: 'nodes', nodes: data.nodes, links: data.links });
+      this.nodes = this.compareAndMarkNodesNew(this.nodes, oldData.nodes);
     }
+    // Store this render's nodes for next time (put() overwrites any existing record)
+    await this.dexieService.saveGraphData({ dataId: 'nodes', nodes: data.nodes, links: data.links });
 
     // If nodes don't have a fx/fy coordinate we generate a random one - dagre nodes without links and new nodes added to canvas have null coordinates by design
     this.nodes = this.randomiseNodePositions(

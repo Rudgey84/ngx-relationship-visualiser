@@ -476,6 +476,9 @@ class DexieService extends Dexie {
     async deleteGraphData(dataId) {
         await this.graphData.delete(dataId);
     }
+    async findGraphData(dataId) {
+        return this.graphData.get(dataId);
+    }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "18.2.14", ngImport: i0, type: DexieService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
     static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "18.2.14", ngImport: i0, type: DexieService, providedIn: 'root' });
 }
@@ -952,21 +955,15 @@ class VisualiserGraphService {
         }
         const parentWidth = parentElement.clientWidth;
         const parentHeight = parentElement.clientHeight;
-        // Check to see if nodes are in Dexie
-        const oldData = await this.dexieService.getGraphData('nodes');
-        const oldNodes = oldData ? oldData.nodes : [];
-        if (Array.isArray(oldNodes)) {
+        // Nodes from the previous render, if any. On first load in a fresh browser
+        // there is no 'nodes' record yet, so this must not throw.
+        const oldData = await this.dexieService.findGraphData('nodes');
+        if (oldData && Array.isArray(oldData.nodes)) {
             // Compare and set property for new nodes
-            this.nodes = this.compareAndMarkNodesNew(nodes, oldNodes);
-            // Remove old nodes from Dexie
-            await this.dexieService.deleteGraphData('nodes');
-            // Add new nodes to Dexie
-            await this.dexieService.saveGraphData({ dataId: 'nodes', nodes: data.nodes, links: data.links });
+            this.nodes = this.compareAndMarkNodesNew(this.nodes, oldData.nodes);
         }
-        else {
-            // Add first set of nodes to Dexie
-            await this.dexieService.saveGraphData({ dataId: 'nodes', nodes: data.nodes, links: data.links });
-        }
+        // Store this render's nodes for next time (put() overwrites any existing record)
+        await this.dexieService.saveGraphData({ dataId: 'nodes', nodes: data.nodes, links: data.links });
         // If nodes don't have a fx/fy coordinate we generate a random one - dagre nodes without links and new nodes added to canvas have null coordinates by design
         this.nodes = this.randomiseNodePositions(this.nodes, parentWidth, parentHeight);
         // Getting parents lineStyle and adding it to child objects
