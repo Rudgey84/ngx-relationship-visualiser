@@ -332,13 +332,25 @@ export class VisualiserGraphService {
 
     // Getting parents lineStyle and adding it to child objects
     const relationshipsArray: VisualiserLink[][] = this.links.map(
-      ({ lineStyle, targetArrow, sourceArrow, relationships }) =>
-        (relationships ?? []).map((r) => ({
+      ({ source, target, linkId, lineStyle, targetArrow, sourceArrow, relationships }) => {
+        const relationshipLinks = (relationships ?? []).map((r) => ({
           parentLineStyle: lineStyle,
           parentSourceArrow: sourceArrow,
           parentTargetArrow: targetArrow,
           ...r,
-        }))
+        }));
+
+        return relationshipLinks.length
+          ? relationshipLinks
+          : [{
+            source,
+            target,
+            linkId,
+            parentLineStyle: lineStyle,
+            parentSourceArrow: sourceArrow,
+            parentTargetArrow: targetArrow,
+          }];
+      }
     );
 
     // Adding dy value based on link number and position in parent
@@ -1057,7 +1069,7 @@ export class VisualiserGraphService {
 
     const edgepaths = zoomContainer
       .selectAll<SVGPathElement, VisualiserLink>('path.edgepath')
-      .data(this.links, linkKey);
+      .data(this.links.filter(({ labelIndex }) => labelIndex !== undefined), linkKey);
 
     const edgepathsEnter = edgepaths
       .join<SVGPathElement>('svg:path')
@@ -1068,7 +1080,7 @@ export class VisualiserGraphService {
 
     const edgelabels = zoomContainer
       .selectAll<SVGTextElement, VisualiserLink>('text.edgelabel')
-      .data(this.links, linkKey);
+      .data(this.links.filter(({ labelIndex }) => labelIndex !== undefined), linkKey);
 
     const edgelabelsEnter = edgelabels
       .enter()

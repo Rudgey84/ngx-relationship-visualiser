@@ -21,5 +21,4 @@ export declare abstract class AbstractModalFormHandler {
     protected populateEditLinkForm(data: Link): void;
     protected populateEditNodeForm(data: Node): void;
     private iconOrImageValidator;
-    private minLengthArray;
 }

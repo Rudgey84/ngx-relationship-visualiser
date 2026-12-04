@@ -5,10 +5,9 @@ import * as i3 from "./visualiser/modals/modals.component";
 import * as i4 from "@angular/platform-browser";
 import * as i5 from "@angular/forms";
 import * as i6 from "ngx-bootstrap/modal";
-import * as i7 from "@kreash/ngx-contextmenu";
-import * as i8 from "@ng-select/ng-select";
+import * as i7 from "@ng-select/ng-select";
 export declare class NgxRelationshipVisualiserModule {
     static ɵfac: i0.ɵɵFactoryDeclaration<NgxRelationshipVisualiserModule, never>;
-    static ɵmod: i0.ɵɵNgModuleDeclaration<NgxRelationshipVisualiserModule, [typeof i1.VisualiserGraphComponent, typeof i2.ContextMenusComponent, typeof i3.ModalsComponent], [typeof i4.BrowserModule, typeof i5.ReactiveFormsModule, typeof i6.ModalModule, typeof i7.ContextMenuModule, typeof i8.NgSelectModule, typeof i5.FormsModule], [typeof i1.VisualiserGraphComponent]>;
+    static ɵmod: i0.ɵɵNgModuleDeclaration<NgxRelationshipVisualiserModule, [typeof i1.VisualiserGraphComponent, typeof i2.ContextMenusComponent, typeof i3.ModalsComponent], [typeof i4.BrowserModule, typeof i5.ReactiveFormsModule, typeof i6.ModalModule, typeof i7.NgSelectModule, typeof i5.FormsModule], [typeof i1.VisualiserGraphComponent]>;
     static ɵinj: i0.ɵɵInjectorDeclaration<NgxRelationshipVisualiserModule>;
 }

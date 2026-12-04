@@ -12,12 +12,12 @@ export abstract class AbstractModalFormHandler {
       lineStyle: ['Dotted', Validators.required],
       sourceArrow: [false],
       targetArrow: [false],
-      label: this.fb.array([], Validators.required),
+      label: this.fb.array([]),
     });
 
     this.createNodeForm = this.fb.group({
       id: '',
-      label: this.fb.array([], [Validators.required, this.minLengthArray(1)]),
+      label: this.fb.array([]),
       imageUrl: [''],
       icon: [''],
       fx: [null],
@@ -37,7 +37,7 @@ export abstract class AbstractModalFormHandler {
 
   public addLabel() {
     const labelGroup = this.fb.group({
-      label: ['', Validators.required],
+      label: [''],
       linkIcon: [''],
     });
     this.labelArray.push(labelGroup);
@@ -51,13 +51,13 @@ export abstract class AbstractModalFormHandler {
   }
 
   public removeLabel(index: number) {
-    if (this.labelArray.length > 1) {
+    if (index >= 0 && index < this.labelArray.length) {
       this.labelArray.removeAt(index);
     }
   }
 
   public removeNodeLabel(index: number) {
-    if (this.nodeLabelArray.length > 1) {
+    if (index >= 0 && index < this.nodeLabelArray.length) {
       this.nodeLabelArray.removeAt(index);
     }
   }
@@ -94,7 +94,7 @@ export abstract class AbstractModalFormHandler {
       data.relationships.forEach((relationship: Relationship) => {
         const labelGroup = this.fb.group({
           labelIndex: [relationship.labelIndex, Validators.required],
-          label: [relationship.label, Validators.required],
+          label: [relationship.label],
           linkIcon: [
             typeof relationship.linkIcon === 'string'
               ? relationship.linkIcon
@@ -129,14 +129,5 @@ export abstract class AbstractModalFormHandler {
       return { 'iconOrImage': true };
     }
     return null;
-  }
-
-  private minLengthArray(min: number) {
-    return (control: AbstractControl): { [key: string]: boolean } | null => {
-      if (control instanceof FormArray) {
-        return control.length >= min ? null : { minLengthArray: true };
-      }
-      return null;
-    };
   }
 }

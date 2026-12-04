@@ -1,29 +1,27 @@
-<context-menu #editNodeContextMenu>
-  <ng-template contextMenuItem let-item (execute)="editNode()">
-    Edit Node...
-  </ng-template>
-</context-menu>
-
-<context-menu #findCreateNodesContextMenu>
-  <ng-template contextMenuItem let-item (execute)="findNodes()">
-    Search Nodes...
-  </ng-template>
-  <ng-template contextMenuItem let-item (execute)="createNode()">
-    Create Node...
-  </ng-template>
-</context-menu>
-
-<context-menu #createEditLinkContextMenu>
-  <ng-template [visible]="linksDoNotExist" contextMenuItem let-item (execute)="createLink($event.item)">
-    Create Link...
-  </ng-template>
-  <ng-template [visible]="linksExist" (execute)="editLinks($event.item)" contextMenuItem let-item>
-    Edit Links...
-  </ng-template>
-</context-menu>
-
-<context-menu #editLinkLabelContextMenu>
-  <ng-template contextMenuItem let-item (execute)="editLinkLabel()">
-    Edit Link label...
-  </ng-template>
-</context-menu>
+@if (menuType) {
+  <div
+    class="graph-context-menu"
+    role="menu"
+    aria-label="Graph actions"
+    [style.left.px]="menuPosition.left"
+    [style.top.px]="menuPosition.top">
+    @if (menuType === 'node') {
+      <button type="button" role="menuitem" (click)="editNode()">Edit Node...</button>
+    }
+    @if (menuType === 'background') {
+      <button type="button" role="menuitem" (click)="findNodes()">Search Nodes...</button>
+      <button type="button" role="menuitem" (click)="createNode()">Create Node...</button>
+    }
+    @if (menuType === 'links') {
+      @if (linksDoNotExist()) {
+        <button type="button" role="menuitem" (click)="createLink(menuItem)">Create Link...</button>
+      }
+      @if (linksExist()) {
+        <button type="button" role="menuitem" (click)="editLinks(menuItem)">Edit Links...</button>
+      }
+    }
+    @if (menuType === 'link-label') {
+      <button type="button" role="menuitem" (click)="editLinkLabel()">Edit Link label...</button>
+    }
+  </div>
+}

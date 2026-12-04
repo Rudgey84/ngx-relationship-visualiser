@@ -88,7 +88,6 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
 
     if (template === this.createLinkModal) {
       this.resetLinksForm();
-      this.addLabel();
       void this.findEditLabelsAndImagesfromIDs();
     }
 
@@ -154,7 +153,15 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
 
   public createEditLink(source: 'editLinkModal' | 'createLinkModal'): void {
     if (this.createLinkForm.valid) {
-      const createLinkData = this.createLinkForm.value as EditLinkFormData;
+      const formData = this.createLinkForm.value as EditLinkFormData;
+      const createLinkData: EditLinkFormData = {
+        ...formData,
+        label: formData.label.filter(({ label }) =>
+          Array.isArray(label)
+            ? label.some(value => value.trim().length > 0)
+            : label.trim().length > 0
+        )
+      };
       this.createEditLinkEvent.emit({ payload: createLinkData, source });
       this.resetLinksForm();
       this.closeModal('modalRef');

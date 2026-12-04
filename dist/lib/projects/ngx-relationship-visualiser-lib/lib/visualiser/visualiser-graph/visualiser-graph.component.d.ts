@@ -1,7 +1,6 @@
 import { ElementRef, EventEmitter, OnInit, AfterViewInit } from '@angular/core';
 import { VisualiserGraphService } from '../services/visualiser-graph.service';
 import { DagreNodesOnlyLayout } from '../services/dagre-layout.service';
-import { ContextMenuService } from '@kreash/ngx-contextmenu';
 import { ContextMenusComponent } from '../context-menus/context-menus.component';
 import { Data, EditLinksData, Link, Node } from '../../models/data.interface';
 import { ModalsComponent } from '../modals/modals.component';
@@ -16,7 +15,6 @@ interface SelectedVisualiserLink {
 }
 export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     readonly visualiserGraphService: VisualiserGraphService;
-    readonly contextMenuService: ContextMenuService;
     readonly dagreNodesOnlyLayout: DagreNodesOnlyLayout;
     private dexieService;
     graphElement: ElementRef<SVGSVGElement>;
@@ -39,14 +37,14 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     controls: boolean;
     zoomToFit: boolean;
     modalsComponent: ModalsComponent;
-    constructor(visualiserGraphService: VisualiserGraphService, contextMenuService: ContextMenuService, dagreNodesOnlyLayout: DagreNodesOnlyLayout, dexieService: DexieService);
+    constructor(visualiserGraphService: VisualiserGraphService, dagreNodesOnlyLayout: DagreNodesOnlyLayout, dexieService: DexieService);
     set data(data: Data);
     ngOnInit(): void;
     toggleSearch(): void;
     onResize(): void;
     updateWidth(): void;
     visualiserContextMenus(event: MouseEvent): Promise<void>;
-    dismissContextMenu(event: MouseEvent): void;
+    dismissContextMenu(): void;
     findCreateNodesEvent(action: string): void;
     private opencreateNodeModal;
     onConfirmSave(): Promise<void>;

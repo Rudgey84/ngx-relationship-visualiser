@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { VisualiserGraphService } from '../services/visualiser-graph.service';
 import { DagreNodesOnlyLayout } from '../services/dagre-layout.service';
-import { ContextMenuService } from '@kreash/ngx-contextmenu';
 import { ContextMenusComponent } from '../context-menus/context-menus.component';
 import { Data, EditLinksData, Link, Node, Relationship } from '../../models/data.interface';
 import { ModalsComponent } from '../modals/modals.component';
@@ -53,7 +52,6 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   @ViewChild(ModalsComponent) public modalsComponent!: ModalsComponent;
   constructor(
     readonly visualiserGraphService: VisualiserGraphService,
-    readonly contextMenuService: ContextMenuService,
     readonly dagreNodesOnlyLayout: DagreNodesOnlyLayout,
     private dexieService: DexieService
   ) { }
@@ -169,8 +167,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    let contextMenu;
-    let item;
+    let contextMenuType: 'links' | 'node' | 'link-label' | 'background' | null = null;
+    let item: { graphData: Data; selectedNodes: Node[] } | undefined;
     const targetEl = event.target;
     if (!(targetEl instanceof Element)) {
       return;
@@ -183,7 +181,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
 
     let selectedNodesContext: { graphData: Data; selectedNodes: Node[] } | undefined;
     if (this.selectedNodesArray.length === 2) {
-      contextMenu = this.contextMenu.createEditLinkContextMenu;
+      contextMenuType = 'links';
       selectedNodesContext = {
         graphData: this.savedGraphData,
         selectedNodes: this.selectedNodesArray
@@ -191,25 +189,22 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       item = selectedNodesContext;
     } else {
       if (localName === 'text' || localName === 'image' || parentNodeId === 'nodeText') {
-        contextMenu = this.contextMenu.editNodeContextMenu;
-        item = this.selectedNodeId;
+        contextMenuType = 'node';
       } else if (localName === 'textPath') {
-        contextMenu = this.contextMenu.editLinkLabelContextMenu;
-        item = this.selectedLinkArray;
+        contextMenuType = 'link-label';
       } else if (localName === 'svg') {
-        contextMenu = this.contextMenu.findCreateNodesContextMenu;
-        item = 'item';
+        contextMenuType = 'background';
       }
     }
 
-    this.contextMenuService.show.next({
-      contextMenu,
-      event,
-      item,
-    });
-
     event.stopPropagation();
     event.preventDefault();
+
+    if (contextMenuType) {
+      this.contextMenu.openMenu(contextMenuType, event, item);
+    } else {
+      this.contextMenu.closeMenu();
+    }
 
     // Update context menu items based on data from Dexie
     const updatedData = await this.dexieService.getGraphData(this.dataId);
@@ -218,8 +213,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     }
   }
 
-  public dismissContextMenu(event: MouseEvent): void {
-    this.contextMenuService.closeAllContextMenus({ eventType: 'cancel', event });
+  public dismissContextMenu(): void {
+    this.contextMenu.closeMenu();
   }
 
   public findCreateNodesEvent(action: string): void {
