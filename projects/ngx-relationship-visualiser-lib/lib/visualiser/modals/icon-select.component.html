@@ -1,9 +1,9 @@
 <div class="icon-select">
   <div class="icon-select__field">
-    @if (selectedItem; as selected) {
+    @if (selectedItem(); as selected) {
       <span class="icon-select__preview fa fa-light" aria-hidden="true">{{ selected.icon }}</span>
     }
-    @if (selectedItem && !isDisabled) {
+    @if (selectedItem() && !isDisabled()) {
       <button
         type="button"
         class="icon-select__clear"
@@ -14,44 +14,44 @@
       </button>
     }
     <input
-      [id]="inputId || null"
+      [id]="inputId() || null"
       class="form-control"
-      [class.icon-select__input--with-icon]="selectedItem"
+      [class.icon-select__input--with-icon]="selectedItem()"
       type="text"
       role="combobox"
       aria-autocomplete="list"
-      [attr.aria-label]="ariaLabel || null"
-      [attr.aria-expanded]="isOpen"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-expanded]="isOpen()"
       [attr.aria-controls]="listId"
-      [attr.aria-activedescendant]="activeOptionId"
-      [value]="isOpen ? searchTerm : (selectedItem?.name || '')"
-      [placeholder]="placeholder"
-      [disabled]="isDisabled"
-      [class.icon-select__input--with-clear]="selectedItem && !isDisabled"
+      [attr.aria-activedescendant]="activeOptionId()"
+      [value]="isOpen() ? searchTerm() : (selectedItem()?.name || '')"
+      [placeholder]="placeholder()"
+      [disabled]="isDisabled()"
+      [class.icon-select__input--with-clear]="selectedItem() && !isDisabled()"
       (focus)="open()"
       (input)="onSearchInput($event)"
       (keydown)="onKeydown($event)">
   </div>
 
-  @if (isOpen) {
+  @if (isOpen()) {
     <div class="icon-select__panel">
       <small class="icon-select__count">
-        Loaded {{ visibleItems.length }} of {{ filteredItems.length }}
+        Loaded {{ visibleItems().length }} of {{ filteredItems().length }}
       </small>
       <div
         class="icon-select__options"
         [id]="listId"
         role="listbox"
         (scroll)="onListScroll($event)">
-        @for (item of visibleItems; track item.id; let i = $index) {
+        @for (item of visibleItems(); track item.id; let i = $index) {
           <button
             type="button"
             class="icon-select__option"
-            [class.icon-select__option--active]="i === activeIndex"
+            [class.icon-select__option--active]="i === activeIndex()"
             [id]="optionId(item)"
             role="option"
             tabindex="-1"
-            [attr.aria-selected]="item.icon === value"
+            [attr.aria-selected]="item.icon === value()"
             (mousedown)="$event.preventDefault()"
             (click)="select(item)">
             <i class="fa fa-light" aria-hidden="true">{{ item.icon }}</i>

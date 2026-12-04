@@ -302,7 +302,7 @@
                 <div formArrayName="label">
                   @for (label of labelArray.controls; track label; let i = $index) {
                     <div [formGroupName]="i"
-                      class="d-flex flex-column align-items-start">
+                      class="d-flex flex-column align-items-start mb-3">
                       <div class="d-flex align-items-center w-100">
                         <input formControlName="label" class="form-control" placeholder="Label" [id]="'label-' + i">
                         <button type="button" class="btn btn-danger ml-2" (click)="removeLabel(i)">Remove</button>
@@ -440,7 +440,7 @@
                 <div formArrayName="label">
                   @for (label of labelArray.controls; track label; let i = $index) {
                     <div [formGroupName]="i"
-                      class="d-flex flex-column align-items-start">
+                      class="d-flex flex-column align-items-start mb-3">
                       <div class="d-flex align-items-center w-100">
                         <input formControlName="label" class="form-control" placeholder="Label" [id]="'label-' + i">
                         <button type="button" class="btn btn-danger ml-2" (click)="removeLabel(i)">Remove</button>

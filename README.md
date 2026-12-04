@@ -148,6 +148,7 @@ export interface Relationship {
   source: string;
   target: string;
   linkIcon: string | boolean;
+  linkIconColor?: string;
 }
 
 export interface Link {
@@ -165,9 +166,11 @@ export interface Node {
   label: string[];
   imageUrl: string;
   icon: string;
+  iconColor?: string;
   fx: number | null;
   fy: number | null;
   additionalIcon: string;
+  additionalIconColor?: string;
 }
 
 export interface Data {
@@ -177,7 +180,7 @@ export interface Data {
 }
 ```
 
-For each relationship, `linkIcon` is an icon's Unicode value (or an empty string when disabled). Legacy boolean values remain supported: `true` displays the default link icon and is converted to its Unicode value when the link is edited and saved.
+For each relationship, `linkIcon` is an icon's Unicode value (or an empty string when disabled). Legacy boolean values remain supported: `true` displays the default link icon and is converted to its Unicode value when the link is edited and saved. The optional `iconColor`, `additionalIconColor`, and `linkIconColor` fields set the corresponding icon colors. If omitted, they default to `#212529` for node icons and `#856404` for additional and relationship icons.
 
 #### Example Data
 
@@ -189,46 +192,56 @@ export const MOCKEDDATA: Data = {
       id: '123',
       label: ['John Doe', '01/01/1970'],
       imageUrl: '',
-      icon: '\uf2dc',
+      icon: '\uf007',
+      iconColor: '#212529',
       fx: 1000,
       fy: 400,
       additionalIcon: '\uf3a5',
+      additionalIconColor: '#856404',
     },
     {
       id: '456',
       label: ['Richard Hill', '14/05/1982'],
       imageUrl: 'https://randomuser.me/api/portraits/thumb/men/99.jpg',
       icon: '',
+      iconColor: '#212529',
       fx: 332,
       fy: 684,
       additionalIcon: '',
+      additionalIconColor: '#856404',
     },
     {
       id: '789',
       label: ['Rick Smith', 'Software Developer'],
       imageUrl: 'https://randomuser.me/api/portraits/thumb/men/21.jpg',
       icon: '',
+      iconColor: '#212529',
       fx: 55,
       fy: 60,
       additionalIcon: '\uf2dc',
+      additionalIconColor: '#856404',
     },
     {
       id: '4',
       label: ['James Jones', 'BA'],
       imageUrl: 'https://randomuser.me/api/portraits/thumb/men/9.jpg',
       icon: '',
+      iconColor: '#212529',
       fx: 414,
       fy: 369,
       additionalIcon: '',
+      additionalIconColor: '#856404',
     },
     {
       id: '423',
       label: ['Aston Villa', 'Football Club', 'Founded 1874'],
       imageUrl: 'https://houseofv.ghost.io/content/images/2024/01/GC72JKwWwAAuyGk.png',
       icon: '',
+      iconColor: '#212529',
       fx: 313,
       fy: 255,
       additionalIcon: '\uf1e3',
+      additionalIconColor: '#856404',
     },
   ],
   links: [
@@ -246,6 +259,7 @@ export const MOCKEDDATA: Data = {
           source: '123',
           target: '456',
           linkIcon: '\uf0c1',
+          linkIconColor: '#856404',
         },
         {
           labelIndex: 1,
@@ -253,6 +267,7 @@ export const MOCKEDDATA: Data = {
           source: '123',
           target: '456',
           linkIcon: '\uf0c1',
+          linkIconColor: '#856404',
         },
       ],
     },
@@ -270,6 +285,7 @@ export const MOCKEDDATA: Data = {
           source: '456',
           target: '789',
           linkIcon: '',
+          linkIconColor: '#856404',
         },
         {
           labelIndex: 3,
@@ -277,6 +293,7 @@ export const MOCKEDDATA: Data = {
           source: '456',
           target: '789',
           linkIcon: '\uf0c1',
+          linkIconColor: '#856404',
         },
         {
           labelIndex: 4,
@@ -284,30 +301,33 @@ export const MOCKEDDATA: Data = {
           source: '456',
           target: '789',
           linkIcon: '',
+          linkIconColor: '#856404',
         },
       ],
     },
     {
-      source: '789',
-      target: '123',
+      source: '123',
+      target: '789',
       lineStyle: 'Dotted',
       sourceArrow: true,
       targetArrow: true,
-      linkId: '789_123',
+      linkId: '123_789',
       relationships: [
         {
           labelIndex: 5,
           label: 'Drink in the same pub',
-          source: '789',
-          target: '123',
+          source: '123',
+          target: '789',
           linkIcon: '\uf0c1',
+          linkIconColor: '#856404',
         },
         {
           labelIndex: 6,
           label: 'Drinking friends',
-          source: '789',
-          target: '123',
+          source: '123',
+          target: '789',
           linkIcon: '',
+          linkIconColor: '#856404',
         },
       ],
     },
@@ -325,6 +345,7 @@ export const MOCKEDDATA: Data = {
           source: '4',
           target: '123',
           linkIcon: '\uf0c1',
+          linkIconColor: '#856404',
         },
       ],
     },

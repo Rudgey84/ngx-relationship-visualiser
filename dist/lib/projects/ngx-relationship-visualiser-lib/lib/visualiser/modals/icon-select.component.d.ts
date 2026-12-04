@@ -9,25 +9,25 @@ export interface IconOption {
 export declare class IconSelectComponent implements ControlValueAccessor {
     private elementRef;
     private static nextId;
-    items: readonly IconOption[];
-    placeholder: string;
-    inputId: string;
-    ariaLabel: string;
+    items: import("@angular/core").InputSignal<readonly IconOption[]>;
+    placeholder: import("@angular/core").InputSignal<string>;
+    inputId: import("@angular/core").InputSignal<string>;
+    ariaLabel: import("@angular/core").InputSignal<string>;
     readonly listId: string;
     readonly pageSize = 50;
-    searchTerm: string;
-    value: string | null;
-    isOpen: boolean;
-    isDisabled: boolean;
-    activeIndex: number;
-    visibleItemCount: number;
+    searchTerm: import("@angular/core").WritableSignal<string>;
+    value: import("@angular/core").WritableSignal<string>;
+    isOpen: import("@angular/core").WritableSignal<boolean>;
+    isDisabled: import("@angular/core").WritableSignal<boolean>;
+    activeIndex: import("@angular/core").WritableSignal<number>;
+    visibleItemCount: import("@angular/core").WritableSignal<number>;
     private onChange;
     private onTouched;
     constructor(elementRef: ElementRef<HTMLElement>);
-    get selectedItem(): IconOption | undefined;
-    get filteredItems(): readonly IconOption[];
-    get visibleItems(): readonly IconOption[];
-    get activeOptionId(): string | null;
+    selectedItem: import("@angular/core").Signal<IconOption>;
+    filteredItems: import("@angular/core").Signal<readonly IconOption[]>;
+    visibleItems: import("@angular/core").Signal<IconOption[]>;
+    activeOptionId: import("@angular/core").Signal<string>;
     writeValue(value: string | null): void;
     registerOnChange(fn: (value: string | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -43,5 +43,5 @@ export declare class IconSelectComponent implements ControlValueAccessor {
     private close;
     private revealActiveItem;
     static ɵfac: i0.ɵɵFactoryDeclaration<IconSelectComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<IconSelectComponent, "app-icon-select", never, { "items": { "alias": "items"; "required": false; }; "placeholder": { "alias": "placeholder"; "required": false; }; "inputId": { "alias": "inputId"; "required": false; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; }; }, {}, never, never, false, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<IconSelectComponent, "app-icon-select", never, { "items": { "alias": "items"; "required": false; "isSignal": true; }; "placeholder": { "alias": "placeholder"; "required": false; "isSignal": true; }; "inputId": { "alias": "inputId"; "required": false; "isSignal": true; }; "ariaLabel": { "alias": "ariaLabel"; "required": false; "isSignal": true; }; }, {}, never, never, false, never>;
 }

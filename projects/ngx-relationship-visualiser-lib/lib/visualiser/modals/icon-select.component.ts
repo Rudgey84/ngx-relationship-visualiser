@@ -1,4 +1,4 @@
-import { Component, ElementRef, forwardRef, HostListener, Input } from '@angular/core';
+import { Component, computed, ElementRef, forwardRef, HostListener, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface IconOption {
@@ -20,47 +20,40 @@ export interface IconOption {
 export class IconSelectComponent implements ControlValueAccessor {
   private static nextId = 0;
 
-  @Input() items: readonly IconOption[] = [];
-  @Input() placeholder = 'Select icon';
-  @Input() inputId = '';
-  @Input() ariaLabel = '';
+  items = input<readonly IconOption[]>([]);
+  placeholder = input('Select icon');
+  inputId = input('');
+  ariaLabel = input('');
 
   readonly listId = `icon-select-list-${IconSelectComponent.nextId++}`;
   readonly pageSize = 50;
-  searchTerm = '';
-  value: string | null = null;
-  isOpen = false;
-  isDisabled = false;
-  activeIndex = 0;
-  visibleItemCount = this.pageSize;
+  searchTerm = signal('');
+  value = signal<string | null>(null);
+  isOpen = signal(false);
+  isDisabled = signal(false);
+  activeIndex = signal(0);
+  visibleItemCount = signal(this.pageSize);
 
   private onChange: (value: string | null) => void = () => {};
   private onTouched: () => void = () => {};
 
   constructor(private elementRef: ElementRef<HTMLElement>) {}
 
-  get selectedItem(): IconOption | undefined {
-    return this.items.find(item => item.icon === this.value);
-  }
-
-  get filteredItems(): readonly IconOption[] {
-    const query = this.searchTerm.trim().toLocaleLowerCase();
+  selectedItem = computed(() => this.items().find(item => item.icon === this.value()));
+  filteredItems = computed(() => {
+    const query = this.searchTerm().trim().toLocaleLowerCase();
     return query
-      ? this.items.filter(item => item.name.toLocaleLowerCase().includes(query))
-      : this.items;
-  }
-
-  get visibleItems(): readonly IconOption[] {
-    return this.filteredItems.slice(0, this.visibleItemCount);
-  }
-
-  get activeOptionId(): string | null {
-    const item = this.visibleItems[this.activeIndex];
-    return this.isOpen && item ? this.optionId(item) : null;
-  }
+      ? this.items().filter(item => item.name.toLocaleLowerCase().includes(query))
+      : this.items();
+  });
+  visibleItems = computed(() => this.filteredItems().slice(0, this.visibleItemCount()));
+  activeOptionId = computed(() => {
+    const item = this.visibleItems()[this.activeIndex()];
+    return this.isOpen() && item ? this.optionId(item) : null;
+  });
 
   writeValue(value: string | null): void {
-    this.value = value;
+    this.value.set(value);
   }
 
   registerOnChange(fn: (value: string | null) => void): void {
@@ -72,24 +65,24 @@ export class IconSelectComponent implements ControlValueAccessor {
   }
 
   setDisabledState(disabled: boolean): void {
-    this.isDisabled = disabled;
+    this.isDisabled.set(disabled);
     if (disabled) {
       this.close();
     }
   }
 
   open(): void {
-    if (this.isDisabled || this.isOpen) {
+    if (this.isDisabled() || this.isOpen()) {
       return;
     }
 
-    this.searchTerm = '';
-    this.activeIndex = Math.max(0, this.items.findIndex(item => item.icon === this.value));
-    this.visibleItemCount = Math.min(
-      Math.max(this.pageSize, this.activeIndex + 1),
-      this.items.length
-    );
-    this.isOpen = true;
+    this.searchTerm.set('');
+    this.activeIndex.set(Math.max(0, this.items().findIndex(item => item.icon === this.value())));
+    this.visibleItemCount.set(Math.min(
+      Math.max(this.pageSize, this.activeIndex() + 1),
+      this.items().length
+    ));
+    this.isOpen.set(true);
   }
 
   onSearchInput(event: Event): void {
@@ -98,42 +91,42 @@ export class IconSelectComponent implements ControlValueAccessor {
       return;
     }
 
-    if (!this.isOpen) {
+    if (!this.isOpen()) {
       this.open();
     }
 
-    this.searchTerm = input.value;
-    this.visibleItemCount = this.pageSize;
-    this.activeIndex = 0;
+    this.searchTerm.set(input.value);
+    this.visibleItemCount.set(this.pageSize);
+    this.activeIndex.set(0);
   }
 
   onKeydown(event: KeyboardEvent): void {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      if (!this.isOpen) {
+      if (!this.isOpen()) {
         this.open();
-      } else if (this.filteredItems.length) {
-        this.activeIndex = (this.activeIndex + 1) % this.filteredItems.length;
+      } else if (this.filteredItems().length) {
+        this.activeIndex.update(index => (index + 1) % this.filteredItems().length);
         this.revealActiveItem();
       }
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      if (!this.isOpen) {
+      if (!this.isOpen()) {
         this.open();
-      } else if (this.filteredItems.length) {
-        this.activeIndex = (this.activeIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
+      } else if (this.filteredItems().length) {
+        this.activeIndex.update(index => (index - 1 + this.filteredItems().length) % this.filteredItems().length);
         this.revealActiveItem();
       }
-    } else if (event.key === 'Enter' && this.isOpen) {
+    } else if (event.key === 'Enter' && this.isOpen()) {
       event.preventDefault();
-      const item = this.filteredItems[this.activeIndex];
+      const item = this.filteredItems()[this.activeIndex()];
       if (item) {
         this.select(item);
       }
-    } else if (event.key === 'Escape' && this.isOpen) {
+    } else if (event.key === 'Escape' && this.isOpen()) {
       event.preventDefault();
       this.close();
-    } else if (event.key === 'Tab' && this.isOpen) {
+    } else if (event.key === 'Tab' && this.isOpen()) {
       this.close();
       this.onTouched();
     }
@@ -146,15 +139,15 @@ export class IconSelectComponent implements ControlValueAccessor {
     }
 
     if (list.scrollTop + list.clientHeight >= list.scrollHeight - 24) {
-      this.visibleItemCount = Math.min(
-        this.visibleItemCount + this.pageSize,
-        this.filteredItems.length
-      );
+      this.visibleItemCount.set(Math.min(
+        this.visibleItemCount() + this.pageSize,
+        this.filteredItems().length
+      ));
     }
   }
 
   select(item: IconOption): void {
-    this.value = item.icon;
+    this.value.set(item.icon);
     this.onChange(item.icon);
     this.onTouched();
     this.close();
@@ -163,7 +156,7 @@ export class IconSelectComponent implements ControlValueAccessor {
   clearSelection(event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    this.value = null;
+    this.value.set(null);
     this.onChange(null);
     this.onTouched();
     this.close();
@@ -176,7 +169,7 @@ export class IconSelectComponent implements ControlValueAccessor {
   @HostListener('document:click', ['$event'])
   closeOnOutsideClick(event: MouseEvent): void {
     if (
-      this.isOpen &&
+      this.isOpen() &&
       event.target instanceof Node &&
       !this.elementRef.nativeElement.contains(event.target)
     ) {
@@ -186,19 +179,19 @@ export class IconSelectComponent implements ControlValueAccessor {
   }
 
   private close(): void {
-    this.isOpen = false;
-    this.searchTerm = '';
+    this.isOpen.set(false);
+    this.searchTerm.set('');
   }
 
   private revealActiveItem(): void {
-    if (this.activeIndex >= this.visibleItemCount) {
-      this.visibleItemCount = Math.min(
-        this.activeIndex + 1,
-        this.filteredItems.length
-      );
+    if (this.activeIndex() >= this.visibleItemCount()) {
+      this.visibleItemCount.set(Math.min(
+        this.activeIndex() + 1,
+        this.filteredItems().length
+      ));
     }
 
-    const activeItem = this.filteredItems[this.activeIndex];
+    const activeItem = this.filteredItems()[this.activeIndex()];
     if (activeItem) {
       this.elementRef.nativeElement
         .querySelector(`#${this.optionId(activeItem)}`)

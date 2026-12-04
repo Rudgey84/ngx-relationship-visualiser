@@ -1,4 +1,4 @@
-import { ElementRef, EventEmitter, OnInit, AfterViewInit } from '@angular/core';
+import { DestroyRef, Signal, ElementRef, EventEmitter, OnInit, AfterViewInit } from '@angular/core';
 import { VisualiserGraphService } from '../services/visualiser-graph.service';
 import { DagreNodesOnlyLayout } from '../services/dagre-layout.service';
 import { ContextMenusComponent } from '../context-menus/context-menus.component';
@@ -17,12 +17,13 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     readonly visualiserGraphService: VisualiserGraphService;
     readonly dagreNodesOnlyLayout: DagreNodesOnlyLayout;
     private dexieService;
+    private destroyRef;
     graphElement: ElementRef<SVGSVGElement>;
     contextMenu: ContextMenusComponent;
     saveGraphDataEvent: EventEmitter<Data>;
-    selectedNodesArray: Node[];
+    readonly selectedNodesArray: Signal<Node[]>;
     selectedNodeId: string | null;
-    selectedLinkArray: SelectedVisualiserLink[];
+    readonly selectedLinkArray: Signal<SelectedVisualiserLink[]>;
     saveGraphData: Data | null;
     width: number;
     showSearch: boolean;
@@ -37,7 +38,7 @@ export declare class VisualiserGraphComponent implements OnInit, AfterViewInit {
     controls: boolean;
     zoomToFit: boolean;
     modalsComponent: ModalsComponent;
-    constructor(visualiserGraphService: VisualiserGraphService, dagreNodesOnlyLayout: DagreNodesOnlyLayout, dexieService: DexieService);
+    constructor(visualiserGraphService: VisualiserGraphService, dagreNodesOnlyLayout: DagreNodesOnlyLayout, dexieService: DexieService, destroyRef: DestroyRef);
     set data(data: Data);
     ngOnInit(): void;
     toggleSearch(): void;

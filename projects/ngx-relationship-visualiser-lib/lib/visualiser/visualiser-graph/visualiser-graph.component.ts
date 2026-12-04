@@ -1,5 +1,7 @@
 import {
   Component,
+  DestroyRef,
+  Signal,
   ViewChild,
   ElementRef,
   Input,
@@ -8,6 +10,8 @@ import {
   OnInit,
   AfterViewInit,
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { merge } from 'rxjs';
 import { VisualiserGraphService } from '../services/visualiser-graph.service';
 import { DagreNodesOnlyLayout } from '../services/dagre-layout.service';
 import { ContextMenusComponent } from '../context-menus/context-menus.component';
@@ -33,9 +37,9 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   @ViewChild('svgId') graphElement!: ElementRef<SVGSVGElement>;
   @ViewChild(ContextMenusComponent) public contextMenu!: ContextMenusComponent;
   @Output() saveGraphDataEvent = new EventEmitter<Data>();
-  public selectedNodesArray: Node[] = [];
+  public readonly selectedNodesArray: Signal<Node[]>;
   public selectedNodeId: string | null = null;
-  public selectedLinkArray: SelectedVisualiserLink[] = [];
+  public readonly selectedLinkArray: Signal<SelectedVisualiserLink[]>;
   public saveGraphData: Data | null = null;
   public width = 0;
   public showSearch: boolean = false;
@@ -53,8 +57,15 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   constructor(
     readonly visualiserGraphService: VisualiserGraphService,
     readonly dagreNodesOnlyLayout: DagreNodesOnlyLayout,
-    private dexieService: DexieService
-  ) { }
+    private dexieService: DexieService,
+    private destroyRef: DestroyRef
+  ) {
+    this.selectedNodesArray = toSignal(visualiserGraphService.selectedNodesArray, { initialValue: [] });
+    this.selectedLinkArray = toSignal(
+      merge(visualiserGraphService.selectedLinkArray, visualiserGraphService.dblClickLinkPayload),
+      { initialValue: [] }
+    );
+  }
 
   @Input()
   set data(data: Data) {
@@ -95,15 +106,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       };
     }
 
-    // Subscribe to the link selections in d3
-    this.visualiserGraphService.selectedNodesArray.subscribe(
-      (selectedNodesArray) => {
-        this.selectedNodesArray = selectedNodesArray;
-      }
-    );
-
     // Subscribe to the double-click node payload
-    this.visualiserGraphService.dblClickNodePayload.subscribe(
+    this.visualiserGraphService.dblClickNodePayload.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(
       (dblClickNodePayload) => {
         this.selectedNodeId = dblClickNodePayload[0]?.id ?? null;
         if(!this.readOnly) {
@@ -113,18 +117,11 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     );
 
     // Subscribe to the double-click Link payload
-    this.visualiserGraphService.dblClickLinkPayload.subscribe(
-      (dblClickLinkPayload) => {
-        this.selectedLinkArray = dblClickLinkPayload;
+    this.visualiserGraphService.dblClickLinkPayload.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(
+      () => {
         if(!this.readOnly) {
         this.onEditLinkLabel();
         }
-      }
-    );
-
-    this.visualiserGraphService.selectedLinkArray.subscribe(
-      (selectedLinkArray) => {
-        this.selectedLinkArray = selectedLinkArray;
       }
     );
   }
@@ -180,11 +177,11 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     this.selectedNodeId = targetEl.id || data?.id || null;
 
     let selectedNodesContext: { graphData: Data; selectedNodes: Node[] } | undefined;
-    if (this.selectedNodesArray.length === 2) {
+    if (this.selectedNodesArray().length === 2) {
       contextMenuType = 'links';
       selectedNodesContext = {
         graphData: this.savedGraphData,
-        selectedNodes: this.selectedNodesArray
+        selectedNodes: this.selectedNodesArray()
       };
       item = selectedNodesContext;
     } else {
@@ -478,7 +475,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       console.error('savedGraphData is not set');
       return;
     }
-    const selectedLink = this.selectedLinkArray[0];
+    const selectedLink = this.selectedLinkArray()[0];
     if (!selectedLink) {
       console.error('Selected link data is unavailable.');
       return;
