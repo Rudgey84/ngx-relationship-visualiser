@@ -26,7 +26,7 @@ interface VisualiserLink {
   parentLineStyle?: string;
   parentSourceArrow?: boolean;
   parentTargetArrow?: boolean;
-  linkIcon?: boolean;
+  linkIcon?: string | boolean;
   dy?: number;
 }
 
@@ -1110,7 +1110,7 @@ export class VisualiserGraphService {
       .style('fill', '#856404')
       .style('font-weight', '700')
       .attr('class', 'fa')
-      .text(' \uf0c1');
+      .text((d) => ` ${typeof d.linkIcon === 'string' ? d.linkIcon : '\uf0c1'}`);
 
     // on normal label link click - highlight labels
     svg.selectAll<SVGTextElement, VisualiserLink>('.edgelabel').on('click', () => {

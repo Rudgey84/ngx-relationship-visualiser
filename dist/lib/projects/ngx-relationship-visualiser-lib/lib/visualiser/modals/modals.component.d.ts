@@ -13,7 +13,7 @@ export interface EditLinkFormData {
     label: Array<{
         labelIndex?: number;
         label: string | string[];
-        linkIcon: boolean;
+        linkIcon: string | boolean;
     }>;
 }
 export declare class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
@@ -65,10 +65,14 @@ export declare class ModalsComponent extends AbstractModalFormHandler implements
     createEditNode(source: 'editNodeModal' | 'createNodeModal'): void;
     deleteNode(): void;
     deleteLink(): void;
+    toggleLinkIcon(index: number, event: Event): void;
+    getRelationshipIcon(linkIcon: string | boolean): string;
     clearImageUrl(): void;
+    onIconTypeChange(iconType: 'url' | 'select'): void;
     trackByFn(item: {
         id: number;
     }): number;
+    private loadSelectedNodeIcons;
     onScrollToEnd(): void;
     onScroll({ end }: {
         end: number;

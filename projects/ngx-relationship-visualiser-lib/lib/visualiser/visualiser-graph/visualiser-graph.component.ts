@@ -500,6 +500,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       title: "Editing a link label will save graph data, are you sure?",
       input: "text",
       inputValue,
+      inputValidator: (value) =>
+        value.trim().length > 0 ? undefined : "A link label must contain at least one character.",
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,

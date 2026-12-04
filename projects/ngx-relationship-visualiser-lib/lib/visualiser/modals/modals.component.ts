@@ -13,7 +13,7 @@ export interface EditLinkFormData {
   label: Array<{
     labelIndex?: number;
     label: string | string[];
-    linkIcon: boolean;
+    linkIcon: string | boolean;
   }>;
 }
 
@@ -63,6 +63,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     }
     if (changes.editNodeData && this.editNodeData) {
       this.resetNodeForm();
+      this.loadSelectedNodeIcons(this.editNodeData);
       this.populateEditNodeForm(this.editNodeData);
     }
   }
@@ -87,6 +88,7 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
 
     if (template === this.createLinkModal) {
       this.resetLinksForm();
+      this.addLabel();
       void this.findEditLabelsAndImagesfromIDs();
     }
 
@@ -196,13 +198,45 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
     this.closeModal('modalRef');
   }
 
+  public toggleLinkIcon(index: number, event: Event): void {
+    const checkbox = event.target;
+    if (!(checkbox instanceof HTMLInputElement)) {
+      return;
+    }
+
+    this.labelArray.at(index).get('linkIcon')?.setValue(checkbox.checked ? '\uf0c1' : '');
+  }
+
+  public getRelationshipIcon(linkIcon: string | boolean): string {
+    return typeof linkIcon === 'string' ? linkIcon : linkIcon ? '\uf0c1' : '';
+  }
+
   public clearImageUrl(): void {
     this.createNodeForm.get('imageUrl')?.setValue('');
   }
 
+  public onIconTypeChange(iconType: 'url' | 'select'): void {
+    const controlToClear = iconType === 'url' ? 'icon' : 'imageUrl';
+    this.createNodeForm.get(controlToClear)?.setValue('');
+  }
 
   trackByFn(item: { id: number }) {
     return item.id;
+  }
+
+  private loadSelectedNodeIcons(node: Node): void {
+    const lastSelectedIconIndex = [node.icon, node.additionalIcon].reduce(
+      (lastIndex, selectedIcon) => Math.max(
+        lastIndex,
+        this.fontAwesomeIcons.findIndex(({ icon }) => icon === selectedIcon)
+      ),
+      -1
+    );
+    const requiredLength = lastSelectedIconIndex + 1;
+
+    if (requiredLength > this.iconsBuffer.length) {
+      this.iconsBuffer = this.fontAwesomeIcons.slice(0, requiredLength);
+    }
   }
 
   onScrollToEnd() {

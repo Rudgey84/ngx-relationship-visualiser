@@ -11,394 +11,458 @@
       <div class="form-group">
         <label for="iconType">Icon Type</label>
         <div>
-          <input type="radio" id="imageUrl" formControlName="iconType" value="url"> Image URL
-          <input class="ml-5" type="radio" id="iconTypeSelect" formControlName="iconType" value="select"> Choose Icon
+          <input type="radio" id="imageUrl" formControlName="iconType" value="url" (change)="onIconTypeChange('url')"> Image URL
+          <input class="ml-5" type="radio" id="iconTypeSelect" formControlName="iconType" value="select" (change)="onIconTypeChange('select')"> Choose Icon
         </div>
       </div>
-      <div class="form-group" *ngIf="createNodeForm.get('iconType')?.value === 'url'">
-        <label for="imageUrl">Image URL</label>
-        <div class="input-group">
-          <input type="text" id="imageUrl" formControlName="imageUrl" class="form-control" placeholder="Image URL">
-          <button type="button" class="btn btn-outline-secondary" (click)="clearImageUrl()">Clear</button>
+      @if (createNodeForm.get('iconType')?.value === 'url') {
+        <div class="form-group">
+          <label for="imageUrl">Image URL</label>
+          <div class="input-group">
+            <input type="text" id="imageUrl" formControlName="imageUrl" class="form-control" placeholder="Image URL">
+            <button type="button" class="btn btn-outline-secondary" (click)="clearImageUrl()">Clear</button>
+          </div>
         </div>
+      }
+      @if (createNodeForm.get('iconType')?.value === 'select') {
+        <div class="form-group">
+          <label for="nodeIcon">Choose Icon</label>
+          <ng-select
+            formControlName="icon"
+            [items]="iconsBuffer"
+            [virtualScroll]="true"
+            [loading]="loading"
+            bindLabel="name"
+            bindValue="icon"
+            placeholder="Select icon"
+            appendTo="body"
+            [trackByFn]="trackByFn"
+            (scroll)="onScroll($event)"
+            (scrollToEnd)="onScrollToEnd()"
+            >
+            <ng-template ng-header-tmp>
+              <small class="form-text text-muted"
+                >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
+                >
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                <i class="fa fa-light">{{item.icon}}</i>
+                <span class="ml-3">{{ item.name }}</span>
+              </ng-template>
+            </ng-select>
+          </div>
+        }
+        @if (createNodeForm.errors?.iconOrImage) {
+          <div class="text-danger">
+            Please provide either an Image URL or choose an Icon, but not both.
+          </div>
+        }
+        <div class="form-group">
+          <label for="label">Labels</label>
+          <div formArrayName="label">
+            @for (label of nodeLabelArray.controls; track label; let i = $index) {
+              <div [formGroupName]="i"
+                class="d-flex flex-column align-items-start">
+                <div class="d-flex align-items-center w-100">
+                  <input formControlName="label" class="form-control mb-2" placeholder="Label" [id]="'node-label-' + i">
+                  <button type="button" class="btn btn-danger ml-2" (click)="removeNodeLabel(i)" [disabled]="nodeLabelArray.length <= 1">Remove</button>
+                </div>
+              </div>
+            }
+          </div>
+          <button type="button" class="btn btn-secondary mt-2" (click)="addNodeLabel()">Add Label</button>
+        </div>
+        <div class="form-group">
+          <label for="nodeAdditionalIcon">Additional icon</label>
+          <ng-select
+            formControlName="additionalIcon"
+            [items]="iconsBuffer"
+            [virtualScroll]="true"
+            [loading]="loading"
+            bindLabel="name"
+            bindValue="icon"
+            placeholder="Select icon"
+            appendTo="body"
+            [trackByFn]="trackByFn"
+            (scroll)="onScroll($event)"
+            (scrollToEnd)="onScrollToEnd()"
+            >
+            <ng-template ng-header-tmp>
+              <small class="form-text text-muted"
+                >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
+                >
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item">
+                <i class="fa fa-light">{{item.icon}}</i>
+                <span class="ml-3">{{ item.name }}</span>
+              </ng-template>
+            </ng-select>
+          </div>
+        </form>
       </div>
-      <div class="form-group" *ngIf="createNodeForm.get('iconType')?.value === 'select'">
-        <label for="nodeIcon">Choose Icon</label>
-        <ng-select
-        formControlName="icon"
-        [items]="iconsBuffer"
-        [virtualScroll]="true"
-        [loading]="loading"
-        bindLabel="name"
-        bindValue="icon"
-        [editableSearchTerm]="true"
-        placeholder="Select icon"
-        appendTo="body"
-        [trackByFn]="trackByFn"
-        (scroll)="onScroll($event)"
-        (scrollToEnd)="onScrollToEnd()"
-      >
-        <ng-template ng-header-tmp>
-          <small class="form-text text-muted"
-            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-          >
-        </ng-template>
-        <ng-template ng-option-tmp let-item="item">
-          <i class="fa fa-light">{{item.icon}}</i>
-          <span class="ml-3">{{ item.name }}</span>
-        </ng-template>
-      </ng-select>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="createEditNode('editNodeModal')" [disabled]="!createNodeForm.valid">Save Changes</button>
+        <button type="button" class="btn btn-danger" (click)="deleteNode()">Delete Node</button>
       </div>
-      <div *ngIf="createNodeForm.errors?.iconOrImage" class="text-danger">
-        Please provide either an Image URL or choose an Icon, but not both.
+    </ng-template>
+    <!-- ./MODAL-->
+
+    <!--CREATE NODE MODAL-->
+    <ng-template #createNodeModal>
+      <div class="modal-header">
+        <h4 class="modal-title pull-left">Create Node</h4>
+        <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="closeModal('modalRef')">
+          <span aria-hidden="true" class="visually-hidden">&times;</span>
+        </button>
       </div>
-      <div class="form-group">
-        <label for="label">Labels</label>
-        <div formArrayName="label">
-          <div *ngFor="let label of nodeLabelArray.controls; let i = index" [formGroupName]="i"
-            class="d-flex flex-column align-items-start">
-            <div class="d-flex align-items-center w-100">
-              <input formControlName="label" class="form-control mb-2" placeholder="Label" [id]="'node-label-' + i">
-              <button type="button" class="btn btn-danger ml-2" (click)="removeNodeLabel(i)" [disabled]="nodeLabelArray.length <= 1">Remove</button>
+      <div class="modal-body">
+        <form [formGroup]="createNodeForm">
+          <div class="form-group">
+            <label for="iconType">Icon Type</label>
+            <div>
+              <input type="radio" id="imageUrl" formControlName="iconType" value="url" (change)="onIconTypeChange('url')"> Image URL
+              <input class="ml-5" type="radio" id="iconTypeSelect" formControlName="iconType" value="select" (change)="onIconTypeChange('select')"> Choose Icon
             </div>
           </div>
-        </div>
-        <button type="button" class="btn btn-secondary mt-2" (click)="addNodeLabel()">Add Label</button>
-      </div>
-      <div class="form-group">
-        <label for="nodeAdditionalIcon">Additional icon</label>
-        <ng-select
-        formControlName="additionalIcon"
-        [items]="iconsBuffer"
-        [virtualScroll]="true"
-        [loading]="loading"
-        bindLabel="name"
-        bindValue="icon"
-        [editableSearchTerm]="true"
-        placeholder="Select icon"
-        appendTo="body"
-        [trackByFn]="trackByFn"
-        (scroll)="onScroll($event)"
-        (scrollToEnd)="onScrollToEnd()"
-      >
-        <ng-template ng-header-tmp>
-          <small class="form-text text-muted"
-            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-          >
-        </ng-template>
-        <ng-template ng-option-tmp let-item="item">
-          <i class="fa fa-light">{{item.icon}}</i>
-          <span class="ml-3">{{ item.name }}</span>
-        </ng-template>
-      </ng-select>
-      </div>
-    </form>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createEditNode('editNodeModal')" [disabled]="!createNodeForm.valid">Save Changes</button>
-    <button type="button" class="btn btn-danger" (click)="deleteNode()">Delete Node</button>
-  </div>
-</ng-template>
-<!-- ./MODAL-->
-
-<!--CREATE NODE MODAL-->
-<ng-template #createNodeModal>
-  <div class="modal-header">
-    <h4 class="modal-title pull-left">Create Node</h4>
-    <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="closeModal('modalRef')">
-      <span aria-hidden="true" class="visually-hidden">&times;</span>
-    </button>
-  </div>
-  <div class="modal-body">
-    <form [formGroup]="createNodeForm">
-      <div class="form-group">
-        <label for="iconType">Icon Type</label>
-        <div>
-          <input type="radio" id="imageUrl" formControlName="iconType" value="url"> Image URL
-          <input class="ml-5" type="radio" id="iconTypeSelect" formControlName="iconType" value="select"> Choose Icon
-        </div>
-      </div>
-      <div class="form-group" *ngIf="createNodeForm.get('iconType')?.value === 'url'">
-        <label for="imageUrl">Image URL</label>
-        <div class="input-group">
-          <input type="text" id="imageUrl" formControlName="imageUrl" class="form-control" placeholder="Image URL">
-          <button type="button" class="btn btn-outline-secondary" (click)="clearImageUrl()">Clear</button>
-        </div>
-      </div>
-      <div class="form-group" *ngIf="createNodeForm.get('iconType')?.value === 'select'">
-        <label for="nodeIcon">Choose Icon</label>
-        <ng-select
-        formControlName="icon"
-        [items]="iconsBuffer"
-        [virtualScroll]="true"
-        [loading]="loading"
-        bindLabel="name"
-        bindValue="icon"
-        [editableSearchTerm]="true"
-        placeholder="Select icon"
-        appendTo="body"
-        [trackByFn]="trackByFn"
-        (scroll)="onScroll($event)"
-        (scrollToEnd)="onScrollToEnd()"
-      >
-        <ng-template ng-header-tmp>
-          <small class="form-text text-muted"
-            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-          >
-        </ng-template>
-        <ng-template ng-option-tmp let-item="item">
-          <i class="fa fa-light">{{item.icon}}</i>
-          <span class="ml-3">{{ item.name }}</span>
-        </ng-template>
-      </ng-select>
-      </div>
-      <div *ngIf="createNodeForm.errors?.iconOrImage" class="text-danger">
-        Please provide either an Image URL or choose an Icon, but not both.
-      </div>
-      <div class="form-group">
-        <label for="label">Labels</label>
-        <div formArrayName="label">
-          <div *ngFor="let label of nodeLabelArray.controls; let i = index" [formGroupName]="i"
-            class="d-flex flex-column align-items-start">
-            <div class="d-flex align-items-center w-100">
-              <input formControlName="label" class="form-control mb-2" placeholder="Label" [id]="'node-label-' + i">
-              <button type="button" class="btn btn-danger ml-2" (click)="removeNodeLabel(i)" [disabled]="nodeLabelArray.length <= 1">Remove</button>
+          @if (createNodeForm.get('iconType')?.value === 'url') {
+            <div class="form-group">
+              <label for="imageUrl">Image URL</label>
+              <div class="input-group">
+                <input type="text" id="imageUrl" formControlName="imageUrl" class="form-control" placeholder="Image URL">
+                <button type="button" class="btn btn-outline-secondary" (click)="clearImageUrl()">Clear</button>
+              </div>
             </div>
+          }
+          @if (createNodeForm.get('iconType')?.value === 'select') {
+            <div class="form-group">
+              <label for="nodeIcon">Choose Icon</label>
+              <ng-select
+                formControlName="icon"
+                [items]="iconsBuffer"
+                [virtualScroll]="true"
+                [loading]="loading"
+                bindLabel="name"
+                bindValue="icon"
+                placeholder="Select icon"
+                appendTo="body"
+                [trackByFn]="trackByFn"
+                (scroll)="onScroll($event)"
+                (scrollToEnd)="onScrollToEnd()"
+                >
+                <ng-template ng-header-tmp>
+                  <small class="form-text text-muted"
+                    >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
+                    >
+                  </ng-template>
+                  <ng-template ng-option-tmp let-item="item">
+                    <i class="fa fa-light">{{item.icon}}</i>
+                    <span class="ml-3">{{ item.name }}</span>
+                  </ng-template>
+                </ng-select>
+              </div>
+            }
+            @if (createNodeForm.errors?.iconOrImage) {
+              <div class="text-danger">
+                Please provide either an Image URL or choose an Icon, but not both.
+              </div>
+            }
+            <div class="form-group">
+              <label for="label">Labels</label>
+              <div formArrayName="label">
+                @for (label of nodeLabelArray.controls; track label; let i = $index) {
+                  <div [formGroupName]="i"
+                    class="d-flex flex-column align-items-start">
+                    <div class="d-flex align-items-center w-100">
+                      <input formControlName="label" class="form-control mb-2" placeholder="Label" [id]="'node-label-' + i">
+                      <button type="button" class="btn btn-danger ml-2" (click)="removeNodeLabel(i)" [disabled]="nodeLabelArray.length <= 1">Remove</button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <button type="button" class="btn btn-secondary mt-2" (click)="addNodeLabel()">Add Label</button>
+            </div>
+            <div class="form-group">
+              <label for="nodeAdditionalIcon">Additional icon</label>
+              <ng-select
+                formControlName="additionalIcon"
+                [items]="iconsBuffer"
+                [virtualScroll]="true"
+                [loading]="loading"
+                bindLabel="name"
+                bindValue="icon"
+                placeholder="Select icon"
+                appendTo="body"
+                [trackByFn]="trackByFn"
+                (scroll)="onScroll($event)"
+                (scrollToEnd)="onScrollToEnd()"
+                >
+                <ng-template ng-header-tmp>
+                  <small class="form-text text-muted"
+                    >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
+                    >
+                  </ng-template>
+                  <ng-template ng-option-tmp let-item="item">
+                    <i class="fa fa-light">{{item.icon}}</i>
+                    <span class="ml-3">{{ item.name }}</span>
+                  </ng-template>
+                </ng-select>
+              </div>
+            </form>
           </div>
-        </div>
-        <button type="button" class="btn btn-secondary mt-2" (click)="addNodeLabel()">Add Label</button>
-      </div>
-      <div class="form-group">
-        <label for="nodeAdditionalIcon">Additional icon</label>
-        <ng-select
-        formControlName="additionalIcon"
-        [items]="iconsBuffer"
-        [virtualScroll]="true"
-        [loading]="loading"
-        bindLabel="name"
-        bindValue="icon"
-        [editableSearchTerm]="true"
-        placeholder="Select icon"
-        appendTo="body"
-        [trackByFn]="trackByFn"
-        (scroll)="onScroll($event)"
-        (scrollToEnd)="onScrollToEnd()"
-      >
-        <ng-template ng-header-tmp>
-          <small class="form-text text-muted"
-            >Loaded {{ iconsBuffer.length }} of {{ fontAwesomeIcons.length }}</small
-          >
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
+            <button type="button" class="btn btn-primary" (click)="createEditNode('createNodeModal')" [disabled]="!createNodeForm.valid">Create Node</button>
+          </div>
         </ng-template>
-        <ng-template ng-option-tmp let-item="item">
-          <i class="fa fa-light">{{item.icon}}</i>
-          <span class="ml-3">{{ item.name }}</span>
-        </ng-template>
-      </ng-select>
-      </div>
-    </form>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createEditNode('createNodeModal')" [disabled]="!createNodeForm.valid">Create Node</button>
-  </div>
-</ng-template>
-<!-- ./MODAL-->
+        <!-- ./MODAL-->
 
-<!--EDIT LINKS MODAL-->
-<ng-template #editLinksModal>
-  <div class="modal-header">
-    <h4 class="modal-title pull-left">Edit Links</h4>
-    <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="closeModal('modalRef')">
-      <span aria-hidden="true" class="visually-hidden">&times;</span>
-    </button>
-  </div>
-  <div class="modal-body">
-    <form [formGroup]="createLinkForm">
-      <div class="col-sm-12 d-flex flex-column">
-        <div class="d-flex mb-3">
-          <div class="iconImage">
-            <span><i class="fas fa-arrow-left"></i></span>
-            <span class="arrow">
-              <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
-              <label class="d-none form-check-label" for="leftArrow"></label>
-            </span>
+        <!--EDIT LINKS MODAL-->
+        <ng-template #editLinksModal>
+          <div class="modal-header">
+            <h4 class="modal-title pull-left">Edit Links</h4>
+            <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="closeModal('modalRef')">
+              <span aria-hidden="true" class="visually-hidden">&times;</span>
+            </button>
           </div>
-          <div class="iconImage ml-3">
-            <ng-container *ngIf="targetImageUrl; else targetIconTemplate">
-              <img class="imageUrl" [src]="targetImageUrl" />
-            </ng-container>
-            <ng-template #targetIconTemplate>
-              <i class="fa-solid fa-2x">{{targetIcon}}</i>
-            </ng-template>
-          </div>
-          <div
+          <div class="modal-body">
+            <form [formGroup]="createLinkForm">
+              <div class="col-sm-12 d-flex flex-column">
+                <div class="d-flex mb-3">
+                  <div class="iconImage">
+                    <span><i class="fas fa-arrow-left"></i></span>
+                    <span class="arrow">
+                      <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
+                      <label class="d-none form-check-label" for="leftArrow"></label>
+                    </span>
+                  </div>
+                  <div class="iconImage ml-3">
+                    @if (targetImageUrl) {
+                      <img class="imageUrl" [src]="targetImageUrl" />
+                    } @else {
+                      <i class="fa-solid fa-2x">{{targetIcon}}</i>
+                    }
+                  </div>
+                  <div
             [ngClass]="{
               'link-line-solid': createLinkForm.get('lineStyle')?.value === 'Solid',
               'link-line-dotted': createLinkForm.get('lineStyle')?.value === 'Dotted'
             }"
-          >
-          </div>
-          <div class="iconImage mr-3">
-            <ng-container *ngIf="sourceImageUrl; else sourceIconTemplate">
-              <img class="imageUrl" [src]="sourceImageUrl" />
-            </ng-container>
-            <ng-template #sourceIconTemplate>
-              <i class="fa-solid fa-2x">{{sourceIcon}}</i>
-            </ng-template>
-          </div>
-          <div class="iconImage">
-            <span><i class="fas fa-arrow-right"></i></span>
-            <span class="arrow">
-              <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
-              <label class="form-check-label" for="rightArrow"></label>
-            </span>
-          </div>
-        </div>
-        <div class="d-flex justify-content-between mb-3">
-          <div class="text-left d-block font-weight-bold" style="font-size: 12px">
-            <span class="d-block" *ngFor="let label of targetLabels">{{ label }}</span>
-          </div>
-          <div class="text-right d-block font-weight-bold" style="font-size: 12px">
-            <span class="d-block" *ngFor="let label of sourceLabels">{{ label }}</span>
-          </div>
-        </div>
-        <div *ngIf="createLinkForm.get('label')?.value?.length" class="labelPosition text-center">
-          <span *ngFor="let label of createLinkForm.get('label')?.value">
-            <span class="d-block">{{ label.label }}  <span style="color: #856404;" *ngIf="label.linkIcon"><i class="fas fa-link"></i></span></span>
-          </span>
-        </div>
-      </div>
-      <div class="form-group">
-        <label for="lineStyle">Line Style</label>
-        <select id="lineStyle" formControlName="lineStyle" class="form-control">
-          <option value="Solid">Solid</option>
-          <option value="Dotted">Dotted</option>
-        </select>
-      </div>
+                    >
+                  </div>
+                  <div class="iconImage mr-3">
+                    @if (sourceImageUrl) {
+                      <img class="imageUrl" [src]="sourceImageUrl" />
+                    } @else {
+                      <i class="fa-solid fa-2x">{{sourceIcon}}</i>
+                    }
+                  </div>
+                  <div class="iconImage">
+                    <span><i class="fas fa-arrow-right"></i></span>
+                    <span class="arrow">
+                      <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
+                      <label class="form-check-label" for="rightArrow"></label>
+                    </span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                  <div class="text-left d-block font-weight-bold" style="font-size: 12px">
+                    @for (label of targetLabels; track $index) {
+                      <span class="d-block">{{ label }}</span>
+                    }
+                  </div>
+                  <div class="text-right d-block font-weight-bold" style="font-size: 12px">
+                    @for (label of sourceLabels; track $index) {
+                      <span class="d-block">{{ label }}</span>
+                    }
+                  </div>
+                </div>
+                @if (createLinkForm.get('label')?.value?.length) {
+                  <div class="labelPosition text-center">
+                    @for (label of createLinkForm.get('label')?.value; track label) {
+                      <span>
+                        <span class="d-block">{{ label.label }}  @if (label.linkIcon) {
+                          <span style="color: #856404;"><i class="fa fa-light">{{ getRelationshipIcon(label.linkIcon) }}</i></span>
+                        }</span>
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="form-group">
+                <label for="lineStyle">Line Style</label>
+                <select id="lineStyle" formControlName="lineStyle" class="form-control">
+                  <option value="Solid">Solid</option>
+                  <option value="Dotted">Dotted</option>
+                </select>
+              </div>
 
-      <div class="form-group">
-        <label for="label">Labels</label>
-        <div formArrayName="label">
-          <div *ngFor="let label of labelArray.controls; let i = index" [formGroupName]="i"
-            class="d-flex flex-column align-items-start">
-            <div class="d-flex align-items-center w-100">
-              <input formControlName="label" class="form-control" placeholder="Label" [id]="'label-' + i">
-              <button type="button" class="btn btn-danger ml-2" (click)="removeLabel(i)" [disabled]="labelArray.length <= 1">Remove</button>
-            </div>
-            <div class="form-group form-check">
-              <input type="checkbox" formControlName="linkIcon" class="form-check-input" [id]="'linkIcon-' + i">
-              <label [for]="'linkIcon-' + i">Link Icon?</label>
-            </div>
+              <div class="form-group">
+                <label for="label">Labels</label>
+                <div formArrayName="label">
+                  @for (label of labelArray.controls; track label; let i = $index) {
+                    <div [formGroupName]="i"
+                      class="d-flex flex-column align-items-start">
+                      <div class="d-flex align-items-center w-100">
+                        <input formControlName="label" class="form-control" placeholder="Label" [id]="'label-' + i">
+                        <button type="button" class="btn btn-danger ml-2" (click)="removeLabel(i)" [disabled]="labelArray.length <= 1">Remove</button>
+                      </div>
+                      <div class="form-group form-check">
+                        <input type="checkbox" class="form-check-input" [id]="'linkIcon-' + i" [checked]="!!label.get('linkIcon')?.value" (change)="toggleLinkIcon(i, $event)">
+                        <label [for]="'linkIcon-' + i">Link Icon?</label>
+                      </div>
+                      @if (label.get('linkIcon')?.value) {
+                        <ng-select
+                          class="link-icon-select"
+                          formControlName="linkIcon"
+                          [items]="fontAwesomeIcons"
+                          bindLabel="name"
+                          bindValue="icon"
+                          placeholder="Select link icon"
+                          appendTo="body"
+                          [trackByFn]="trackByFn">
+                          <ng-template ng-option-tmp let-item="item">
+                            <i class="fa fa-light">{{ item.icon }}</i>
+                            <span class="ml-3">{{ item.name }}</span>
+                          </ng-template>
+                        </ng-select>
+                      }
+                    </div>
+                  }
+                </div>
+                <button type="button" class="btn btn-secondary mt-2" (click)="addLabel()">Add another label</button>
+              </div>
+            </form>
           </div>
-        </div>
-        <button type="button" class="btn btn-secondary mt-2" (click)="addLabel()">Add Label</button>
-      </div>
-    </form>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createEditLink('editLinkModal')" [disabled]="!createLinkForm.valid">Save Changes</button>
-    <button type="button" class="btn btn-danger" (click)="deleteLink()">Delete Link</button>
-  </div>
-</ng-template>
-<!-- ./MODAL-->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
+            <button type="button" class="btn btn-primary" (click)="createEditLink('editLinkModal')" [disabled]="!createLinkForm.valid">Save Changes</button>
+            <button type="button" class="btn btn-danger" (click)="deleteLink()">Delete Link</button>
+          </div>
+        </ng-template>
+        <!-- ./MODAL-->
 
 
-<!--CREATE LINK MODAL-->
-<ng-template #createLinkModal>
-  <div class="modal-header">
-    <h4 class="modal-title pull-left">Create Link</h4>
-    <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="closeModal('modalRef')">
-      <span aria-hidden="true" class="visually-hidden">&times;</span>
-    </button>
-  </div>
-  <div class="modal-body">
-    <form [formGroup]="createLinkForm">
-      <div class="col-sm-12 d-flex flex-column">
-        <div class="d-flex mb-3">
-          <div class="iconImage">
-            <span><i class="fas fa-arrow-left"></i></span>
-            <span class="arrow">
-              <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
-              <label class="d-none form-check-label" for="leftArrow"></label>
-            </span>
+        <!--CREATE LINK MODAL-->
+        <ng-template #createLinkModal>
+          <div class="modal-header">
+            <h4 class="modal-title pull-left">Create Link</h4>
+            <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="closeModal('modalRef')">
+              <span aria-hidden="true" class="visually-hidden">&times;</span>
+            </button>
           </div>
-          <div class="iconImage ml-3">
-            <ng-container *ngIf="targetImageUrl; else targetIconTemplate">
-              <img class="imageUrl" [src]="targetImageUrl" />
-            </ng-container>
-            <ng-template #targetIconTemplate>
-              <i class="fa-solid fa-2x">{{targetIcon}}</i>
-            </ng-template>
-          </div>
-          <div
+          <div class="modal-body">
+            <form [formGroup]="createLinkForm">
+              <div class="col-sm-12 d-flex flex-column">
+                <div class="d-flex mb-3">
+                  <div class="iconImage">
+                    <span><i class="fas fa-arrow-left"></i></span>
+                    <span class="arrow">
+                      <input type="checkbox" id="sourceArrow" formControlName="sourceArrow" class="form-check-input">
+                      <label class="d-none form-check-label" for="leftArrow"></label>
+                    </span>
+                  </div>
+                  <div class="iconImage ml-3">
+                    @if (targetImageUrl) {
+                      <img class="imageUrl" [src]="targetImageUrl" />
+                    } @else {
+                      <i class="fa-solid fa-2x">{{targetIcon}}</i>
+                    }
+                  </div>
+                  <div
             [ngClass]="{
               'link-line-solid': createLinkForm.get('lineStyle')?.value === 'Solid',
               'link-line-dotted': createLinkForm.get('lineStyle')?.value === 'Dotted'
             }"
-          >
-          </div>
-          <div class="iconImage mr-3">
-            <ng-container *ngIf="sourceImageUrl; else sourceIconTemplate">
-              <img class="imageUrl" [src]="sourceImageUrl" />
-            </ng-container>
-            <ng-template #sourceIconTemplate>
-              <i class="fa-solid fa-2x">{{sourceIcon}}</i>
-            </ng-template>
-          </div>
-          <div class="iconImage">
-            <span><i class="fas fa-arrow-right"></i></span>
-            <span class="arrow">
-              <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
-              <label class="form-check-label" for="rightArrow"></label>
-            </span>
-          </div>
-        </div>
-        <div class="d-flex justify-content-between mb-3">
-          <div class="text-left d-block font-weight-bold" style="font-size: 12px">
-            <span class="d-block" *ngFor="let label of targetLabels">{{ label }}</span>
-          </div>
-          <div class="text-right d-block font-weight-bold" style="font-size: 12px">
-            <span class="d-block" *ngFor="let label of sourceLabels">{{ label }}</span>
-          </div>
-        </div>
-        <div *ngIf="createLinkForm.get('label')?.value?.length" class="labelPosition text-center">
-          <span *ngFor="let label of createLinkForm.get('label')?.value">
-            <span class="d-block">{{ label.label }}  <span style="color: #856404;" *ngIf="label.linkIcon"><i class="fas fa-link"></i></span></span>
-          </span>
-        </div>
-      </div>
-      <div class="form-group">
-        <label for="lineStyle">Line Style</label>
-        <select id="lineStyle" formControlName="lineStyle" class="form-control">
-          <option value="Solid">Solid</option>
-          <option value="Dotted">Dotted</option>
-        </select>
-      </div>
+                    >
+                  </div>
+                  <div class="iconImage mr-3">
+                    @if (sourceImageUrl) {
+                      <img class="imageUrl" [src]="sourceImageUrl" />
+                    } @else {
+                      <i class="fa-solid fa-2x">{{sourceIcon}}</i>
+                    }
+                  </div>
+                  <div class="iconImage">
+                    <span><i class="fas fa-arrow-right"></i></span>
+                    <span class="arrow">
+                      <input type="checkbox" id="targetArrow" formControlName="targetArrow" class="form-check-input">
+                      <label class="form-check-label" for="rightArrow"></label>
+                    </span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                  <div class="text-left d-block font-weight-bold" style="font-size: 12px">
+                    @for (label of targetLabels; track $index) {
+                      <span class="d-block">{{ label }}</span>
+                    }
+                  </div>
+                  <div class="text-right d-block font-weight-bold" style="font-size: 12px">
+                    @for (label of sourceLabels; track $index) {
+                      <span class="d-block">{{ label }}</span>
+                    }
+                  </div>
+                </div>
+                @if (createLinkForm.get('label')?.value?.length) {
+                  <div class="labelPosition text-center">
+                    @for (label of createLinkForm.get('label')?.value; track label) {
+                      <span>
+                        <span class="d-block">{{ label.label }}  @if (label.linkIcon) {
+                          <span style="color: #856404;"><i class="fa fa-light">{{ getRelationshipIcon(label.linkIcon) }}</i></span>
+                        }</span>
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="form-group">
+                <label for="lineStyle">Line Style</label>
+                <select id="lineStyle" formControlName="lineStyle" class="form-control">
+                  <option value="Solid">Solid</option>
+                  <option value="Dotted">Dotted</option>
+                </select>
+              </div>
 
-      <div class="form-group">
-        <label for="label">Labels</label>
-        <div formArrayName="label">
-          <div *ngFor="let label of labelArray.controls; let i = index" [formGroupName]="i"
-            class="d-flex flex-column align-items-start">
-            <div class="d-flex align-items-center w-100">
-              <input formControlName="label" class="form-control" placeholder="Label" [id]="'label-' + i">
-              <button type="button" class="btn btn-danger ml-2" (click)="removeLabel(i)" [disabled]="labelArray.length <= 1">Remove</button>
-            </div>
-            <div class="form-group form-check">
-              <input type="checkbox" formControlName="linkIcon" class="form-check-input" [id]="'linkIcon-' + i">
-              <label [for]="'linkIcon-' + i">Link Icon?</label>
-            </div>
+              <div class="form-group">
+                <label for="label">Labels</label>
+                <div formArrayName="label">
+                  @for (label of labelArray.controls; track label; let i = $index) {
+                    <div [formGroupName]="i"
+                      class="d-flex flex-column align-items-start">
+                      <div class="d-flex align-items-center w-100">
+                        <input formControlName="label" class="form-control" placeholder="Label" [id]="'label-' + i">
+                        <button type="button" class="btn btn-danger ml-2" (click)="removeLabel(i)" [disabled]="labelArray.length <= 1">Remove</button>
+                      </div>
+                      <div class="form-group form-check">
+                        <input type="checkbox" class="form-check-input" [id]="'linkIcon-' + i" [checked]="!!label.get('linkIcon')?.value" (change)="toggleLinkIcon(i, $event)">
+                        <label [for]="'linkIcon-' + i">Link Icon?</label>
+                      </div>
+                      @if (label.get('linkIcon')?.value) {
+                        <ng-select
+                          class="link-icon-select"
+                          formControlName="linkIcon"
+                          [items]="fontAwesomeIcons"
+                          bindLabel="name"
+                          bindValue="icon"
+                          placeholder="Select link icon"
+                          appendTo="body"
+                          [trackByFn]="trackByFn">
+                          <ng-template ng-option-tmp let-item="item">
+                            <i class="fa fa-light">{{ item.icon }}</i>
+                            <span class="ml-3">{{ item.name }}</span>
+                          </ng-template>
+                        </ng-select>
+                      }
+                    </div>
+                  }
+                </div>
+                <button type="button" class="btn btn-secondary mt-2" (click)="addLabel()">Add another label</button>
+              </div>
+            </form>
           </div>
-        </div>
-        <button type="button" class="btn btn-secondary mt-2" (click)="addLabel()">Add Label</button>
-      </div>
-    </form>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
-    <button type="button" class="btn btn-primary" (click)="createEditLink('createLinkModal')" [disabled]="!createLinkForm.valid">Create Link</button>
-  </div>
-</ng-template>
-<!-- ./MODAL-->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeModal('modalRef')">Cancel</button>
+            <button type="button" class="btn btn-primary" (click)="createEditLink('createLinkModal')" [disabled]="!createLinkForm.valid">Create Link</button>
+          </div>
+        </ng-template>
+        <!-- ./MODAL-->

@@ -3,7 +3,7 @@ export interface Relationship {
     label: string | string[];
     source: string;
     target: string;
-    linkIcon: boolean;
+    linkIcon: string | boolean;
 }
 export interface Link {
     source: string;

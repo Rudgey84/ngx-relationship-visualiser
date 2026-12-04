@@ -24,7 +24,7 @@ interface VisualiserLink {
     parentLineStyle?: string;
     parentSourceArrow?: boolean;
     parentTargetArrow?: boolean;
-    linkIcon?: boolean;
+    linkIcon?: string | boolean;
     dy?: number;
 }
 export declare class VisualiserGraphService {

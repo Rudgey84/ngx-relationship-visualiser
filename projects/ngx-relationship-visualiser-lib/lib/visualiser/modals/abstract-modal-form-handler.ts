@@ -38,7 +38,7 @@ export abstract class AbstractModalFormHandler {
   public addLabel() {
     const labelGroup = this.fb.group({
       label: ['', Validators.required],
-      linkIcon: [false],
+      linkIcon: [''],
     });
     this.labelArray.push(labelGroup);
   }
@@ -95,7 +95,11 @@ export abstract class AbstractModalFormHandler {
         const labelGroup = this.fb.group({
           labelIndex: [relationship.labelIndex, Validators.required],
           label: [relationship.label, Validators.required],
-          linkIcon: [relationship.linkIcon]
+          linkIcon: [
+            typeof relationship.linkIcon === 'string'
+              ? relationship.linkIcon
+              : relationship.linkIcon ? '\uf0c1' : ''
+          ]
         });
         this.labelArray.push(labelGroup);
       });

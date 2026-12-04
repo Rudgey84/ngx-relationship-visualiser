@@ -150,7 +150,7 @@ export interface Relationship {
   label: string | string[];
   source: string;
   target: string;
-  linkIcon: boolean;
+  linkIcon: string | boolean;
 }
 
 export interface Link {
@@ -179,6 +179,8 @@ export interface Data {
   links: Link[];
 }
 ```
+
+For each relationship, `linkIcon` is an icon's Unicode value (or an empty string when disabled). Legacy boolean values remain supported: `true` displays the default link icon and is converted to its Unicode value when the link is edited and saved.
 
 #### Example Data
 
@@ -246,14 +248,14 @@ export const MOCKEDDATA: Data = {
           label: 'Worked at IBM',
           source: '123',
           target: '456',
-          linkIcon: true,
+          linkIcon: '\uf0c1',
         },
         {
           labelIndex: 1,
           label: 'Both in same scrum team',
           source: '123',
           target: '456',
-          linkIcon: true,
+          linkIcon: '\uf0c1',
         },
       ],
     },
@@ -270,21 +272,21 @@ export const MOCKEDDATA: Data = {
           label: 'Play in the same football team',
           source: '456',
           target: '789',
-          linkIcon: false,
+          linkIcon: '',
         },
         {
           labelIndex: 3,
           label: 'Daughters in the same class at school',
           source: '456',
           target: '789',
-          linkIcon: true,
+          linkIcon: '\uf0c1',
         },
         {
           labelIndex: 4,
           label: 'Went on a family holiday together last year',
           source: '456',
           target: '789',
-          linkIcon: false,
+          linkIcon: '',
         },
       ],
     },
@@ -301,14 +303,14 @@ export const MOCKEDDATA: Data = {
           label: 'Drink in the same pub',
           source: '789',
           target: '123',
-          linkIcon: true,
+          linkIcon: '\uf0c1',
         },
         {
           labelIndex: 6,
           label: 'Drinking friends',
           source: '789',
           target: '123',
-          linkIcon: false,
+          linkIcon: '',
         },
       ],
     },
@@ -325,7 +327,7 @@ export const MOCKEDDATA: Data = {
           label: ['Same University'],
           source: '4',
           target: '123',
-          linkIcon: true,
+          linkIcon: '\uf0c1',
         },
       ],
     },
