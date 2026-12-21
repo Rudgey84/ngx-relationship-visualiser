@@ -10,7 +10,7 @@ A D3 force-directed-graph, implemented in Typescript for Angular, generates a vi
 
 Live Demo [ngx-relationship-visualiser](https://rudgey84.github.io/ngx-relationship-visualiser/)
 
-Playground [ngx-relationship-visualiser StackBlitz playground](https://stackblitz.com/edit/ngx-relationship-visualiser-angular-18)
+Playground [ngx-relationship-visualiser StackBlitz playground](https://stackblitz.com/edit/ngx-relationship-visualiser-angular-22)
 
 ## Creating, editing and deleting
 
@@ -54,6 +54,7 @@ The toolbar can be dragged to any part of the canvas for convenience.
 
 | ngx-relationship-visualiser | Angular |
 |-----------------------------|---------|
+| 22.x                        | 22.x    |
 | 21.x                        | 21.x    |
 | 20.x                        | 20.x    |
 | 19.x                        | 19.x    |
@@ -63,10 +64,12 @@ The toolbar can be dragged to any part of the canvas for convenience.
 
 ## Installation
 
-Install ngx-relationship-visualiser with npm
+Version 22.x requires Angular 22.x, including matching `@angular/animations` and `@angular/cdk` versions. It supports RxJS 6.5.3 or later in the 6.x line, or RxJS 7.4.0 or later in the 7.x line.
+
+Install ngx-relationship-visualiser with npm:
 
 ```bash
-npm install ngx-relationship-visualiser --save
+npm install ngx-relationship-visualiser
 ```
 
 Add the required scripts to the `build` options in your `angular.json`:
