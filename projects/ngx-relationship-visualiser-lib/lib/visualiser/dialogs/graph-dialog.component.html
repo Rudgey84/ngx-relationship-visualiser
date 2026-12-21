@@ -1,0 +1,33 @@
+<div class="modal-header">
+  <h5 id="graph-dialog-title" class="modal-title">{{ title }}</h5>
+  <button type="button" class="close" aria-label="Close" (click)="cancel()">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body">
+  <p id="graph-dialog-message">{{ message }}</p>
+  @if (kind === 'prompt') {
+    <label for="graph-dialog-input">Link label</label>
+    <input
+      id="graph-dialog-input"
+      type="text"
+      class="form-control"
+      [value]="inputValue"
+      (input)="updateInputValue($event)"
+      (keydown.enter)="confirm()"
+      autofocus>
+    @if (validationMessage) {
+      <div class="text-danger mt-2" role="alert">{{ validationMessage }}</div>
+    }
+  }
+</div>
+<div class="modal-footer">
+  @if (kind !== 'alert') {
+    <button type="button" class="btn btn-secondary" (click)="cancel()">
+      {{ cancelText }}
+    </button>
+  }
+  <button type="button" class="btn btn-primary" (click)="confirm()">
+    {{ confirmText }}
+  </button>
+</div>

@@ -26,8 +26,7 @@
     "dexie": "^4.4.7",
     "jquery": "3.6.4",
     "ngx-bootstrap": "^19.0.2",
-    "popper.js": "1.16.1",
-    "sweetalert2": "^11.26.26"
+    "popper.js": "1.16.1"
   },
   "peerDependencies": {
     "@angular/animations": "^19.0.0",

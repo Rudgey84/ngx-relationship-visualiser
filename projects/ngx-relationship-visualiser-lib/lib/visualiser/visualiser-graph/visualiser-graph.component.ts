@@ -19,7 +19,7 @@ import { Data, EditLinksData, Link, Node, Relationship } from '../../models/data
 import { ModalsComponent } from '../modals/modals.component';
 import { EditLinkFormData } from '../modals/modals.component';
 import { DexieService } from '../../db/graphDatabase';
-import Swal from 'sweetalert2'
+import { GraphDialogService } from '../dialogs/graph-dialog.service';
 
 interface SelectedVisualiserLink {
   label?: string | string[];
@@ -59,7 +59,8 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     readonly visualiserGraphService: VisualiserGraphService,
     readonly dagreNodesOnlyLayout: DagreNodesOnlyLayout,
     private dexieService: DexieService,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private graphDialogService: GraphDialogService
   ) {
     this.selectedNodesArray = toSignal(visualiserGraphService.selectedNodesArray, { initialValue: [] });
     this.selectedLinkArray = toSignal(
@@ -233,34 +234,30 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    Swal.fire({
-      title: "Save Graph",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Save"
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.visualiserGraphService.saveGraphData.subscribe((saveGraphData) => {
-          this.saveGraphData = saveGraphData;
-        });
+    const confirmed = await this.graphDialogService.confirm({
+      title: 'Save Graph',
+      message: "You won't be able to revert this!",
+      confirmText: 'Save'
+    });
+    if (!confirmed) {
+      return;
+    }
 
-        if (!this.saveGraphData) {
-          console.error('Graph data is unavailable to save.');
-          return;
-        }
-        this.saveGraphDataEvent.emit(this.saveGraphData);
-        this.disableButtons(true);
-        this.data = this.saveGraphData;
+    this.visualiserGraphService.saveGraphData.subscribe((saveGraphData) => {
+      this.saveGraphData = saveGraphData;
+    });
 
-        Swal.fire({
-          title: "Graph saved!",
-          text: "Your graph has been saved.",
-          icon: "success"
-        });
-      }
+    if (!this.saveGraphData) {
+      console.error('Graph data is unavailable to save.');
+      return;
+    }
+    this.saveGraphDataEvent.emit(this.saveGraphData);
+    this.disableButtons(true);
+    this.data = this.saveGraphData;
+
+    await this.graphDialogService.alert({
+      title: 'Graph saved!',
+      message: 'Your graph has been saved.'
     });
   }
 
@@ -288,33 +285,27 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   
     const isEditing = source === 'editNodeModal';
   
-    Swal.fire({
-      title: isEditing ? "Editing node" : "Creating node",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: isEditing ? "Update node" : "Create node"
-    }).then((result) => {
-      if (result.isConfirmed) {
-        if (existingNodeIndex !== -1) {
-          // Update the existing node
-          data.nodes[existingNodeIndex] = payload;
-        } else {
-          // Add the new node
-          data.nodes.push(payload);
-        }
-  
-        this.data = data;
-        this.saveGraphDataEvent.emit(data);
-  
-        Swal.fire({
-          title: isEditing ? "Node edited!" : "Node created!",
-          text: `Your node has been ${isEditing ? "edited" : "created"} and graph saved.`,
-          icon: "success"
-        });
-      }
+    const confirmed = await this.graphDialogService.confirm({
+      title: isEditing ? 'Editing node' : 'Creating node',
+      message: "You won't be able to revert this!",
+      confirmText: isEditing ? 'Update node' : 'Create node'
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    if (existingNodeIndex !== -1) {
+      data.nodes[existingNodeIndex] = payload;
+    } else {
+      data.nodes.push(payload);
+    }
+
+    this.data = data;
+    this.saveGraphDataEvent.emit(data);
+
+    await this.graphDialogService.alert({
+      title: isEditing ? 'Node edited!' : 'Node created!',
+      message: `Your node has been ${isEditing ? 'edited' : 'created'} and graph saved.`
     });
   }
 
@@ -368,72 +359,59 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       relationships,
     };
     const isEditing = source === 'editLinkModal';
-    Swal.fire({
-        title: isEditing ? "Editing link" : "Creating link",
-        text: "You won't be able to revert this!",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: isEditing ? "Update link" : "Create link",
-    }).then((result) => {
-        if (result.isConfirmed) {
-          const existingLinkIndex = data.links.findIndex(link =>
-            link.linkId === `${sourceNode.id}_${targetNode.id}` || link.linkId === `${targetNode.id}_${sourceNode.id}`
-          );
-          if (existingLinkIndex !== -1) {
-            data.links[existingLinkIndex] = newLink;
-          } else {
-            data.links.push(newLink);
-          }
+    const confirmed = await this.graphDialogService.confirm({
+      title: isEditing ? 'Editing link' : 'Creating link',
+      message: "You won't be able to revert this!",
+      confirmText: isEditing ? 'Update link' : 'Create link'
+    });
+    if (!confirmed) {
+      return;
+    }
 
-          this.data = data;
-          this.saveGraphDataEvent.emit(data);
-  
-          Swal.fire({
-            title: isEditing ? "Link updated" : "Link created",
-            text: `Your link has been ${isEditing ? "edited" : "created"} and graph saved.`,
-            icon: "success"
-          });
-        }
+    const existingLinkIndex = data.links.findIndex(link =>
+      link.linkId === `${sourceNode.id}_${targetNode.id}` || link.linkId === `${targetNode.id}_${sourceNode.id}`
+    );
+    if (existingLinkIndex !== -1) {
+      data.links[existingLinkIndex] = newLink;
+    } else {
+      data.links.push(newLink);
+    }
+
+    this.data = data;
+    this.saveGraphDataEvent.emit(data);
+
+    await this.graphDialogService.alert({
+      title: isEditing ? 'Link updated' : 'Link created',
+      message: `Your link has been ${isEditing ? 'edited' : 'created'} and graph saved.`
     });
   }
 
-  public async onDeleteNode() {
+  public async onDeleteNode(): Promise<void> {
     if (!this.savedGraphData) {
       console.error('savedGraphData is not set');
       return;
     }
 
-    Swal.fire({
-      title: "Deleting node",
-      text: "Deleting a node will save graph data, are you sure? This will also delete all links associated with this node.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Delete node"
-    }).then(async(result) => {
-      if (result.isConfirmed) {
-        const data = await this.dexieService.getGraphData(this.dataId);
-
-        // Remove the node with the matching id
-        data.nodes = data.nodes.filter(node => node.id !== this.selectedNodeId);
-
-        // Remove links with matching source or target
-        data.links = data.links.filter(link => link.source !== this.selectedNodeId && link.target !== this.selectedNodeId);
-
-        this.data = data;
-        this.saveGraphDataEvent.emit(data);
-
-        Swal.fire({
-          title: "Node deleted!",
-          text: "This node has been deleted and graph saved.",
-          icon: "success"
-        });
-      }
+    const confirmed = await this.graphDialogService.confirm({
+      title: 'Deleting node',
+      message: 'Deleting a node will save graph data, are you sure? This will also delete all links associated with this node.',
+      confirmText: 'Delete node'
     });
-  
+    if (!confirmed) {
+      return;
+    }
+
+    const data = await this.dexieService.getGraphData(this.dataId);
+    data.nodes = data.nodes.filter(node => node.id !== this.selectedNodeId);
+    data.links = data.links.filter(link => link.source !== this.selectedNodeId && link.target !== this.selectedNodeId);
+
+    this.data = data;
+    this.saveGraphDataEvent.emit(data);
+
+    await this.graphDialogService.alert({
+      title: 'Node deleted!',
+      message: 'This node has been deleted and graph saved.'
+    });
   }
 
   public async onDeleteLink(linkId: string): Promise<void> {
@@ -442,32 +420,27 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    Swal.fire({
-      title: "Deleting link",
-      text: "Deleting a link will save graph data, are you sure?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Delete link"
-    }).then(async(result) => {
-      if (result.isConfirmed) {
+    const confirmed = await this.graphDialogService.confirm({
+      title: 'Deleting link',
+      message: 'Deleting a link will save graph data, are you sure?',
+      confirmText: 'Delete link'
+    });
+    if (!confirmed) {
+      return;
+    }
 
-        const data = await this.dexieService.getGraphData(this.dataId);
-        const existingLinkIndex = data.links.findIndex(link => link.linkId === linkId);
-        if (existingLinkIndex !== -1) {
-          data.links.splice(existingLinkIndex, 1);
+    const data = await this.dexieService.getGraphData(this.dataId);
+    const existingLinkIndex = data.links.findIndex(link => link.linkId === linkId);
+    if (existingLinkIndex !== -1) {
+      data.links.splice(existingLinkIndex, 1);
 
-          this.data = data;
-          this.saveGraphDataEvent.emit(data);
-        }
+      this.data = data;
+      this.saveGraphDataEvent.emit(data);
+    }
 
-        Swal.fire({
-          title: "Link deleted!",
-          text: "The link has been deleted and graph saved.",
-          icon: "success"
-        });
-      }
+    await this.graphDialogService.alert({
+      title: 'Link deleted!',
+      message: 'The link has been deleted and graph saved.'
     });
   }
 
@@ -490,54 +463,37 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
     const targetId = typeof selectedLink.target === 'string'
       ? selectedLink.target
       : selectedLink.target.id;
-    Swal.fire({
-      title: "Editing a link label will save graph data, are you sure?",
-      input: "text",
-      inputValue,
-      inputValidator: (value) =>
-        value.trim().length > 0 ? undefined : "A link label must contain at least one character.",
-      text: "You won't be able to revert this!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Update link label"
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-          if (typeof result.value !== 'string') {
-            console.error('The updated link label is invalid.');
-            return;
-          }
-          selectedLink.label = result.value;
+    const value = await this.graphDialogService.prompt({
+      title: 'Editing a link label',
+      message: "You won't be able to revert this!",
+      confirmText: 'Update link label',
+      inputValue
+    });
+    if (value === null) {
+      return;
+    }
 
-          // Retrieve the saved graph data from Dexie
-          const data = await this.dexieService.getGraphData(this.dataId);
+    selectedLink.label = value;
+    const data = await this.dexieService.getGraphData(this.dataId);
+    const link = data.links.find(link =>
+      (link.source === sourceId && link.target === targetId) ||
+      (link.source === targetId && link.target === sourceId)
+    );
 
-          // Find the link in the data using source and target IDs
-          const link = data.links.find(link =>
-            (link.source === sourceId && link.target === targetId) ||
-            (link.source === targetId && link.target === sourceId)
-          );
-
-          if (link) {
-            // Find the relationship with the same labelIndex
-            const relationship = link.relationships.find(rel => rel.labelIndex === selectedLink.labelIndex);
-            if (relationship) {
-              // Update the label in the matched object
-              relationship.label = result.value;
-            }
-            this.data = data;
-            this.saveGraphDataEvent.emit(data);
-          } else {
-            console.error('Link not found.');
-          }
-
-        Swal.fire({
-          title: "Link label updated!",
-          text: "Your link label has been updated and graph saved.",
-          icon: "success"
-        });
+    if (link) {
+      const relationship = link.relationships.find(rel => rel.labelIndex === selectedLink.labelIndex);
+      if (relationship) {
+        relationship.label = value;
       }
+      this.data = data;
+      this.saveGraphDataEvent.emit(data);
+    } else {
+      console.error('Link not found.');
+    }
+
+    await this.graphDialogService.alert({
+      title: 'Link label updated!',
+      message: 'Your link label has been updated and graph saved.'
     });
   }
 

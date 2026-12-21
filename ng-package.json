@@ -11,7 +11,6 @@
     "dexie",
     "jquery",
     "ngx-bootstrap",
-    "popper.js",
-    "sweetalert2"
+    "popper.js"
   ]
 }

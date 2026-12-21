@@ -18,7 +18,7 @@
           "builder": "@angular/build:application",
           "defaultConfiguration": "production",
           "options": {
-            "allowedCommonJsDependencies": ["@dagrejs/dagre", "sweetalert2"],
+            "allowedCommonJsDependencies": ["@dagrejs/dagre"],
             "outputPath": {
               "base": "dist/ngx-relationship-visualiser"
             },
