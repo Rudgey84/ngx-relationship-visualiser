@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { AbstractControl, FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
@@ -35,6 +35,7 @@ export interface EditLinkFormData {
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
   private modalService = inject(BsModalService);
   private dexieService = inject(DexieService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() editNodeData: Node | null = null;
   @Input() editLinksData: EditLinksData | null = null;
@@ -140,6 +141,8 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
         this.targetImageUrl = targetNode.imageUrl;
         this.sourceIcon = sourceNode.icon;
         this.targetIcon = targetNode.icon;
+        // Set after an await, so OnPush and zoneless apps need to be told to refresh
+        this.cdr.markForCheck();
       } else {
         console.error('Source or target node not found.');
       }

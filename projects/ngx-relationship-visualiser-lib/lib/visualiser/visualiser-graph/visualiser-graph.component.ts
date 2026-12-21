@@ -10,7 +10,8 @@ import {
   OnInit,
   AfterViewInit,
   inject,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  ChangeDetectorRef
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { merge } from 'rxjs';
@@ -42,6 +43,7 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   readonly dagreNodesOnlyLayout = inject(DagreNodesOnlyLayout);
   private dexieService = inject(DexieService);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
   private graphDialogService = inject(GraphDialogService);
 
   @ViewChild('svgId') graphElement!: ElementRef<SVGSVGElement>;
@@ -520,9 +522,11 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
 
   public async handleEditNodesEvent(event: boolean): Promise<void> {
     if (event) {
-      this.modalsComponent.openModal(this.modalsComponent.editNodeModal);
       const data = await this.dexieService.getGraphData(this.dataId);
       this.editNodeData = data.nodes.find(node => node.id === this.selectedNodeId) || null;
+      // Set after an await, so OnPush and zoneless apps need to be told to refresh
+      this.cdr.markForCheck();
+      this.modalsComponent.openModal(this.modalsComponent.editNodeModal);
     }
   }
 
