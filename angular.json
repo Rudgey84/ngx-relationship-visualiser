@@ -73,6 +73,12 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
+            },
+            "docs": {
+              "outputPath": {
+                "base": "docs",
+                "browser": ""
+              }
             }
           }
         },
