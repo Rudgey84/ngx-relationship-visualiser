@@ -2,12 +2,14 @@
   "compileOnSave": false,
   "compilerOptions": {
     "strict": true,
+    "skipLibCheck": true,
     "baseUrl": "./",
     "outDir": "./dist/out-tsc",
+    "esModuleInterop": true,
     "sourceMap": true,
     "declaration": false,
     "module": "ESNext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,
@@ -15,9 +17,9 @@
     "typeRoots": ["node_modules/@types"],
     "lib": ["ES2018", "dom"],
     "paths": {
-      "ngx-relationship-visualiser": ["dist/ngx-relationship-visualiser"],
-      "ngx-relationship-visualiser/*": ["dist/ngx-relationship-visualiser/*"]
-    },
+      "ngx-relationship-visualiser": ["dist/lib"],
+      "ngx-relationship-visualiser/*": ["dist/lib/*"]
+    }
   },
   "angularCompilerOptions": {
     "strictTemplates": true
