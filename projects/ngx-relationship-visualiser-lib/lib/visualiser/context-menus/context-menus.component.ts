@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Data, Link, Node } from '../../models/data.interface';
 
 interface ContextMenuGraphData {
@@ -12,6 +12,7 @@ type ContextMenuType = 'node' | 'background' | 'links' | 'link-label';
     selector: 'app-context-menus',
     templateUrl: './context-menus.component.html',
     styleUrls: ['./context-menus.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ContextMenusComponent {

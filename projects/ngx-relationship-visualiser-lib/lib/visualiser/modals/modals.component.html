@@ -38,7 +38,7 @@
               type="color"
               class="icon-color-picker"
               aria-label="Choose node icon color"
-              [value]="getPickerColor(createNodeForm.get('iconColor')?.value, defaultNodeIconColor)"
+              [value]="getPickerColor($safeNavigationMigration(createNodeForm.get('iconColor')?.value), defaultNodeIconColor)"
               (input)="setColor(createNodeForm.get('iconColor'), $event)">
             <input
               type="text"
@@ -85,7 +85,7 @@
               type="color"
               class="icon-color-picker"
               aria-label="Choose additional icon color"
-              [value]="getPickerColor(createNodeForm.get('additionalIconColor')?.value, defaultAdditionalIconColor)"
+              [value]="getPickerColor($safeNavigationMigration(createNodeForm.get('additionalIconColor')?.value), defaultAdditionalIconColor)"
               (input)="setColor(createNodeForm.get('additionalIconColor'), $event)">
             <input
               type="text"
@@ -148,7 +148,7 @@
                   type="color"
                   class="icon-color-picker"
                   aria-label="Choose node icon color"
-                  [value]="getPickerColor(createNodeForm.get('iconColor')?.value, defaultNodeIconColor)"
+                  [value]="getPickerColor($safeNavigationMigration(createNodeForm.get('iconColor')?.value), defaultNodeIconColor)"
                   (input)="setColor(createNodeForm.get('iconColor'), $event)">
                 <input
                   type="text"
@@ -195,7 +195,7 @@
                   type="color"
                   class="icon-color-picker"
                   aria-label="Choose additional icon color"
-                  [value]="getPickerColor(createNodeForm.get('additionalIconColor')?.value, defaultAdditionalIconColor)"
+                  [value]="getPickerColor($safeNavigationMigration(createNodeForm.get('additionalIconColor')?.value), defaultAdditionalIconColor)"
                   (input)="setColor(createNodeForm.get('additionalIconColor'), $event)">
                 <input
                   type="text"
@@ -324,7 +324,7 @@
                             type="color"
                             class="icon-color-picker"
                             aria-label="Choose relationship icon color"
-                            [value]="getPickerColor(label.get('linkIconColor')?.value, defaultLinkIconColor)"
+                            [value]="getPickerColor($safeNavigationMigration(label.get('linkIconColor')?.value), defaultLinkIconColor)"
                             (input)="setColor(label.get('linkIconColor'), $event)">
                           <input
                             type="text"
@@ -462,7 +462,7 @@
                             type="color"
                             class="icon-color-picker"
                             aria-label="Choose relationship icon color"
-                            [value]="getPickerColor(label.get('linkIconColor')?.value, defaultLinkIconColor)"
+                            [value]="getPickerColor($safeNavigationMigration(label.get('linkIconColor')?.value), defaultLinkIconColor)"
                             (input)="setColor(label.get('linkIconColor'), $event)">
                           <input
                             type="text"

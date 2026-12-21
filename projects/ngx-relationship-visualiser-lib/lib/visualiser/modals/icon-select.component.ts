@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, forwardRef, HostListener, input, signal, inject } from '@angular/core';
+import { Component, computed, ElementRef, forwardRef, HostListener, input, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface IconOption {
@@ -16,6 +16,7 @@ export interface IconOption {
             useExisting: forwardRef(() => IconSelectComponent),
             multi: true
         }],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class IconSelectComponent implements ControlValueAccessor {

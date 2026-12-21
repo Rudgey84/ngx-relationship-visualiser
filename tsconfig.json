@@ -3,7 +3,6 @@
   "compilerOptions": {
     "strict": true,
     "skipLibCheck": true,
-    "baseUrl": "./",
     "outDir": "./dist/out-tsc",
     "esModuleInterop": true,
     "sourceMap": true,
@@ -18,8 +17,8 @@
       "node_modules/@types"
     ],
     "paths": {
-      "ngx-relationship-visualiser": ["dist/lib"],
-      "ngx-relationship-visualiser/*": ["dist/lib/*"]
+      "ngx-relationship-visualiser": ["./dist/lib"],
+      "ngx-relationship-visualiser/*": ["./dist/lib/*"]
     }
   },
   "angularCompilerOptions": {

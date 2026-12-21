@@ -10,6 +10,7 @@ import {
   OnInit,
   AfterViewInit,
   inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { merge } from 'rxjs';
@@ -33,6 +34,7 @@ interface SelectedVisualiserLink {
     selector: 'visualiser-graph',
     templateUrl: "./visualiser-graph.component.html",
     styleUrls: ["./visualiser-graph.component.scss"],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class VisualiserGraphComponent implements OnInit, AfterViewInit {
