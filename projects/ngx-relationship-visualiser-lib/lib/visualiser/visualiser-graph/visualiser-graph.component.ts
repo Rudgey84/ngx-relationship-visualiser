@@ -9,6 +9,7 @@ import {
   EventEmitter,
   OnInit,
   AfterViewInit,
+  inject,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { merge } from 'rxjs';
@@ -35,6 +36,12 @@ interface SelectedVisualiserLink {
     standalone: false
 })
 export class VisualiserGraphComponent implements OnInit, AfterViewInit {
+  readonly visualiserGraphService = inject(VisualiserGraphService);
+  readonly dagreNodesOnlyLayout = inject(DagreNodesOnlyLayout);
+  private dexieService = inject(DexieService);
+  private destroyRef = inject(DestroyRef);
+  private graphDialogService = inject(GraphDialogService);
+
   @ViewChild('svgId') graphElement!: ElementRef<SVGSVGElement>;
   @ViewChild(ContextMenusComponent) public contextMenu!: ContextMenusComponent;
   @Output() saveGraphDataEvent = new EventEmitter<Data>();
@@ -55,13 +62,9 @@ export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   @Input() controls: boolean = true;
   @Input() zoomToFit: boolean = false;
   @ViewChild(ModalsComponent) public modalsComponent!: ModalsComponent;
-  constructor(
-    readonly visualiserGraphService: VisualiserGraphService,
-    readonly dagreNodesOnlyLayout: DagreNodesOnlyLayout,
-    private dexieService: DexieService,
-    private destroyRef: DestroyRef,
-    private graphDialogService: GraphDialogService
-  ) {
+  constructor() {
+    const visualiserGraphService = this.visualiserGraphService;
+
     this.selectedNodesArray = toSignal(visualiserGraphService.selectedNodesArray, { initialValue: [] });
     this.selectedLinkArray = toSignal(
       merge(visualiserGraphService.selectedLinkArray, visualiserGraphService.dblClickLinkPayload),

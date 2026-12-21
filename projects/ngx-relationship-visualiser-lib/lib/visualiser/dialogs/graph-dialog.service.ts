@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import {
@@ -19,7 +19,7 @@ interface GraphDialogAction extends GraphDialogText {
 
 @Injectable({ providedIn: 'root' })
 export class GraphDialogService {
-  constructor(private modalService: BsModalService) {}
+  private modalService = inject(BsModalService);
 
   public confirm(options: GraphDialogAction): Promise<boolean> {
     return this.open({

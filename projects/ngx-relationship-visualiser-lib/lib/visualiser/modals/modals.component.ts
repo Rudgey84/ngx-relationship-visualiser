@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, TemplateRef, ViewChild, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { AbstractControl, FormBuilder } from '@angular/forms';
 import { AbstractModalFormHandler } from './abstract-modal-form-handler';
@@ -32,6 +32,9 @@ export interface EditLinkFormData {
     standalone: false
 })
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
+  private modalService = inject(BsModalService);
+  private dexieService = inject(DexieService);
+
   @Input() editNodeData: Node | null = null;
   @Input() editLinksData: EditLinksData | null = null;
   @Output() closeModalEvent = new EventEmitter<string>();
@@ -57,7 +60,9 @@ export class ModalsComponent extends AbstractModalFormHandler implements OnChang
   public sourceIcon = '';
   public targetIcon = '';
 
-  constructor(private modalService: BsModalService, fb: FormBuilder, private dexieService: DexieService) {
+  constructor() {
+    const fb = inject(FormBuilder);
+
     super(fb);
   }
 

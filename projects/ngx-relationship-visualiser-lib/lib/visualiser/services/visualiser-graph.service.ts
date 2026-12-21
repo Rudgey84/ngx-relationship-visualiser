@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import * as d3 from 'd3';
 import { Subject, ReplaySubject } from 'rxjs';
 import { DexieService } from '../../db/graphDatabase';
@@ -58,7 +58,8 @@ function edgeKey(link: VisualiserLink): string {
   providedIn: 'root',
 })
 export class VisualiserGraphService {
-  constructor(private dexieService: DexieService) { }
+  private dexieService = inject(DexieService);
+
   public links: VisualiserLink[] = [];
   public nodes: SelectableNode[] = [];
   public gBrush: d3.Selection<SVGGElement, unknown, null, undefined> | null = null;

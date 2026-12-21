@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, forwardRef, HostListener, input, signal } from '@angular/core';
+import { Component, computed, ElementRef, forwardRef, HostListener, input, signal, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface IconOption {
@@ -19,6 +19,8 @@ export interface IconOption {
     standalone: false
 })
 export class IconSelectComponent implements ControlValueAccessor {
+  private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
   private static nextId = 0;
 
   items = input<readonly IconOption[]>([]);
@@ -37,8 +39,6 @@ export class IconSelectComponent implements ControlValueAccessor {
 
   private onChange: (value: string | null) => void = () => {};
   private onTouched: () => void = () => {};
-
-  constructor(private elementRef: ElementRef<HTMLElement>) {}
 
   selectedItem = computed(() => this.items().find(item => item.icon === this.value()));
   filteredItems = computed(() => {
