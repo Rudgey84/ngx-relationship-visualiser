@@ -14,8 +14,9 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "typeRoots": ["node_modules/@types"],
-    "lib": ["ES2018", "dom"],
+    "typeRoots": [
+      "node_modules/@types"
+    ],
     "paths": {
       "ngx-relationship-visualiser": ["dist/lib"],
       "ngx-relationship-visualiser/*": ["dist/lib/*"]

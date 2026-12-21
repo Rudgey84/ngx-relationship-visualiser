@@ -19,7 +19,7 @@ import { GraphDialogComponent } from './visualiser/dialogs/graph-dialog.componen
   imports: [
     BrowserModule,
     ReactiveFormsModule,
-    ModalModule.forRoot()
+    ModalModule
   ],
   exports: [VisualiserGraphComponent]
 })
