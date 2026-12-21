@@ -26,9 +26,10 @@ export interface EditLinkFormData {
 }
 
 @Component({
-  selector: 'app-modals',
-  templateUrl: './modals.component.html',
-  styleUrls: ['./modals.component.scss']
+    selector: 'app-modals',
+    templateUrl: './modals.component.html',
+    styleUrls: ['./modals.component.scss'],
+    standalone: false
 })
 export class ModalsComponent extends AbstractModalFormHandler implements OnChanges {
   @Input() editNodeData: Node | null = null;

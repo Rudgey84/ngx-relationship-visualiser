@@ -8,14 +8,15 @@ export interface IconOption {
 }
 
 @Component({
-  selector: 'app-icon-select',
-  templateUrl: './icon-select.component.html',
-  styleUrls: ['./icon-select.component.scss'],
-  providers: [{
-    provide: NG_VALUE_ACCESSOR,
-    useExisting: forwardRef(() => IconSelectComponent),
-    multi: true
-  }]
+    selector: 'app-icon-select',
+    templateUrl: './icon-select.component.html',
+    styleUrls: ['./icon-select.component.scss'],
+    providers: [{
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => IconSelectComponent),
+            multi: true
+        }],
+    standalone: false
 })
 export class IconSelectComponent implements ControlValueAccessor {
   private static nextId = 0;

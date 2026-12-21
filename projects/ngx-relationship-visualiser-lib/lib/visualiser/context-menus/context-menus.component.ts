@@ -9,9 +9,10 @@ interface ContextMenuGraphData {
 type ContextMenuType = 'node' | 'background' | 'links' | 'link-label';
 
 @Component({
-  selector: 'app-context-menus',
-  templateUrl: './context-menus.component.html',
-  styleUrls: ['./context-menus.component.scss']
+    selector: 'app-context-menus',
+    templateUrl: './context-menus.component.html',
+    styleUrls: ['./context-menus.component.scss'],
+    standalone: false
 })
 export class ContextMenusComponent {
   @Output() editNodeContextMenuEvent = new EventEmitter<boolean>();

@@ -29,9 +29,10 @@ interface SelectedVisualiserLink {
 }
 
 @Component({
-  selector: 'visualiser-graph',
-  templateUrl: "./visualiser-graph.component.html",
-  styleUrls: ["./visualiser-graph.component.scss"],
+    selector: 'visualiser-graph',
+    templateUrl: "./visualiser-graph.component.html",
+    styleUrls: ["./visualiser-graph.component.scss"],
+    standalone: false
 })
 export class VisualiserGraphComponent implements OnInit, AfterViewInit {
   @ViewChild('svgId') graphElement!: ElementRef<SVGSVGElement>;
